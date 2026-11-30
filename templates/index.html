@@ -12,13 +12,13 @@
   <p>Hello, I'm Ivan, computers are part of my life, and I like writing articles
   or series about what it is possible to do with these machines. </p>
 
-  <section typeof="ItemList">
+  <section class="full-width content-grid" typeof="ItemList">
     <h1>
       <span property="name">Pinned articles</span>
       <small><a href="{{ get_url(path = "@/articles/_index.md") }}" property="url">View all articles</a></small>
     </h1>
 
-    <div role="list" class="posters">
+    <div role="list" class="breakout overflow-inline posters">
       {% set section = get_section(path = "articles/_index.md") -%}
       {% for page in section.pages -%}
       {%- if page.extra.pinned and not page.draft -%}

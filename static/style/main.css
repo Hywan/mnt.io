@@ -684,7 +684,7 @@ math {
 .content-grid {
   --padding-inline: 1rem;
   --content-max-width: 70ch;
-  --breakout-max-width: 85ch;
+  --breakout-max-width: 90ch;
 
   --breakout-size: calc((var(--breakout-max-width) - var(--content-max-width)) / 2);
 
@@ -1039,7 +1039,7 @@ article {
 .posters {
   --_heading-size: 160px;
   --_poster-block-size: 30rem;
-  --_poster-inline-size: min(80cqi, 40ch);
+  --_poster-inline-size: min(80cqi, 36ch);
   --_poster-smallest-scale: .8;
   --_poster-inline-gap: var(--space);
 
