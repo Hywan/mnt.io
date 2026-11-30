@@ -19,7 +19,9 @@
     {%- endfor -%}
     <span title="Reading time" property="timeRequired" content="PT{{ total_reading_time }}M">
       {%- set number_of_episodes = section.pages | length -%}
-      {{- total_reading_time ~ " minutes read over " ~ number_of_episodes ~ " episodes"-}}
+      {{ total_reading_time }}
+      minute{{ total_reading_time | pluralize(singular = "", plural = "s") }} read over
+      {{ number_of_episodes }} episode{{ number_of_episodes | pluralize(singular = "", plural = "s") }}
     </span>
   </div>
   <div property="description">
