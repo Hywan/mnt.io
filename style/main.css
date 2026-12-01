@@ -214,7 +214,37 @@ a {
   }
 }
 
-h1, h2, h3, h4, h5, h6 {
+hgroup.with-more {
+  display: flex;
+  flex-flow: row wrap;
+  column-gap: var(--space-large);
+
+  > * {
+    margin: 0;
+    padding: 0;
+
+    min-width: fit-content;
+    display: flex;
+  }
+
+  > :is(h1, h2, h3, h4, h5, h6) {
+    flex: 1;
+  }
+
+  > p {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+
+    font-family: var(--font-chrome);
+
+    * {
+      text-align: end;
+    }
+  }
+}
+
+hgroup, h1, h2, h3, h4, h5, h6 {
   --_margin-block-start: var(--space-very-large);
 
   margin-block: var(--_margin-block-start) var(--space-large);
@@ -222,13 +252,15 @@ h1, h2, h3, h4, h5, h6 {
   :not(section:not(:first-child)) > &:is(:first-child, :last-child) {
     --_margin-block-start: 0;
   }
+}
 
+h1, h2, h3, h4, h5, h6 {
   .anchor {
     display: none;
   }
 
   &:is(:hover, :focus) .anchor {
-    display: inline-block;
+    display: inline;
     margin-inline-start: var(--space-small);
   }
 
@@ -248,6 +280,7 @@ h1, h2, h3, h4, h5, h6 {
       padding-inline: var(--space);
       display: inline-block;
       max-width: 57%;
+      font-family: var(--font-chrome);
       background: var(--color-canvas);
     }
 
@@ -1107,7 +1140,6 @@ article {
   color-scheme: only dark;
   font-size: 0.7rem;
   font-family: var(--font-chrome);
-  font-weight: bold;
   padding: var(--space-very-very-small) var(--space-small);
   vertical-align: text-top;
   border-radius: var(--space-very-small);
