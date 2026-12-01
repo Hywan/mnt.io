@@ -27,7 +27,7 @@ jobs:
           fileName: 'pagefind-v1.6.0-x86_64-unknown-linux-musl.tar.gz'
           extract: true
 
-      - name: 'site: pre-build (for search)'
+      - name: 'site: build'
         shell: bash
         run: |
           chmod u+rwx zola
@@ -38,12 +38,6 @@ jobs:
         run: |
           chmod u+rwx pagefind
           sudo make build-search
-
-      - name: 'site: build'
-        shell: bash
-        run: |
-          chmod u+rwx zola
-          sudo make build-site
 
       - name: 'ls'
         shell: bash
