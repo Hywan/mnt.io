@@ -248,6 +248,7 @@ h1, h2, h3, h4, h5, h6 {
       padding-inline: var(--space);
       display: inline-block;
       max-width: 57%;
+      font-family: var(--font-chrome);
       background: var(--color-canvas);
     }
 
