@@ -10,11 +10,15 @@ jobs:
     steps:
       - name: 'checkout'
         uses: actions/checkout@v5
-      - name: 'build'
-        uses: shalzz/zola-deploy-action@v0.23.6
-        env:
-          BUILD_ONLY: true
-          BUILD_FLAGS: --drafts
+
+      - name: 'site: prepare'
+        uses: robinraju/release-downloader@v1
+        with:
+          repository: 'getzola/zola'
+          tag: 'v0.23.6'
+          fileName: 'zola-v0.23.6-x86_64-unknown-linux-musl.tar.gz'
+          extract: true
+
       - name: 'search: prepare'
         uses: robinraju/release-downloader@v1
         with:
@@ -22,15 +26,30 @@ jobs:
           tag: 'v1.6.0'
           fileName: 'pagefind-v1.6.0-x86_64-unknown-linux-musl.tar.gz'
           extract: true
+
+      - name: 'site: pre-build (for search)'
+        shell: bash
+        run: |
+          chmod u+rwx zola
+          sudo make build-site
+
       - name: 'search: build'
         shell: bash
         run: |
           chmod u+rwx pagefind
           sudo make build-search
+
+      - name: 'site: build'
+        shell: bash
+        run: |
+          chmod u+rwx zola
+          sudo make build-site
+
       - name: 'ls'
         shell: bash
         run: |
           ls -laGi ./public
+
       - name: 'deploy'
         if: github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4

@@ -3,7 +3,7 @@ build-css: build-site
 	lightningcss static/style/*.css --minify --output-dir static/style/min/
 
 build-site:
-	zola build --drafts
+	export PATH=".:$$PATH"; zola build --drafts
 
 build-search:
 	export PATH=".:$$PATH"; pagefind --site public/ --output-subdir search/ --glob '{articles/*/index.html,series/*/*/index.html}'
