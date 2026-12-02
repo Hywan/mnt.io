@@ -27,10 +27,10 @@
 
       <p>
       {%- if page.higher and page.higher.draft == false -%}
-        <a href="{{ page.higher.permalink }}" class="button text-align-start">❮ {{ page.higher.title | markdown(inline = true) | safe }}</a>
+        <a href="{{ page.higher.permalink }}" class="button text-align-start"><span aria-hidden="true">❮ </span>{{ page.higher.title | markdown(inline = true) | safe }}</a>
       {%- endif -%}
       {%- if page.lower and page.lower.draft == false -%}
-        <a href="{{ page.lower.permalink }}" class="button text-align-end">{{ page.lower.title | markdown(inline = true) | safe }} ❯</a>
+        <a href="{{ page.lower.permalink }}" class="button text-align-end">{{ page.lower.title | markdown(inline = true) | safe }}<span aria-hidden="true"> ❯</span></a>
       {%- endif -%}
       </p>
     </nav>
