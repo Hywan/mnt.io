@@ -9,7 +9,7 @@
 {% endcomponent article.poster %}
 
 {% component article.metadata(page, full) %}
-  <div class="metadata" data-pagefind-ignore="all">
+  <p class="metadata" data-pagefind-ignore="all">
     <time title="Published date" datetime="{{ page.date }}" property="datePublished">
       {{- page.date | date(format = "%B %d, %Y") -}}
     </time>
@@ -32,7 +32,7 @@
       <meta property="description" content="{{ page.description }}" />
       {% endif %}
     {% endif %}
-  </div>
+  </p>
 {% endcomponent article.metadata %}
 
 {% component article.table_of_contents(page) %}

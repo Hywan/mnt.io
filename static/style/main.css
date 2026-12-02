@@ -1042,14 +1042,18 @@ article {
   }
 }
 
-.metadata > * {
-  display: inline-block;
-  color: var(--color-light-darker);
-  font-family: var(--font-chrome);
-  font-size: var(--text-small-size);
+.metadata {
+  margin: 0;
 
-  &:not(:last-child) {
-    margin-inline-end: var(--space-large);
+  > * {
+    display: inline-block;
+    color: var(--color-light-darker);
+    font-family: var(--font-chrome);
+    font-size: var(--text-small-size);
+
+    &:not(:last-child) {
+      margin-inline-end: var(--space-large);
+    }
   }
 }
 
