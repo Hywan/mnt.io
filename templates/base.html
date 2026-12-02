@@ -80,7 +80,7 @@
     </li>
     <li>
       <button type="button" id="theme-switcher" title="Change theme" accesskey="t">
-        <svg viewBox="0 0 105 105" class="icon" height="1em" aria-hidden="false">
+        <svg viewBox="0 0 105 105" class="icon hidden" height="1em" aria-hidden="false">
           <description>Light theme</description>
           <path d="m26.3 26.3-4.4-4.4M16.4 50h-6.2m16 23.7L22 78.1m28 5.5v6.2m23.7-16 4.4 4.3M83.6 50h6.2m-16-23.7 4.3-4.4M50 16.4v-6.2M69.5 50c1 18.2-25.4 26.8-35.3 11.5-10.9-13.4 3.4-35 19.9-30.6A20 20 0 0 1 69.5 50Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
         </svg>
@@ -108,7 +108,11 @@
         html.dataset.theme = new_theme;
         localStorage.setItem('theme', new_theme);
 
-        const icon = (i, b) => { switcher.children[i].setAttribute('aria-hidden', b) };
+        const icon = (i, b) => {
+          const child = switcher.children[i];
+          child.setAttribute('aria-hidden', b);
+          child.classList.toggle('hidden');
+        };
         const light = 0;
         const dark = 1;
 
