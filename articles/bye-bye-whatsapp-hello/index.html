@@ -13,8 +13,8 @@
     integrity="sha512-VAjmezC71gAQwwfBfnBnDviiV2KgB2gRs7563623d6s9q38ilpiRR/jLalLU2F8Z5e8VLGRMz5clXxu/JG+E2A==">
   <link
     rel="stylesheet"
-    href="https://mnt.io/style/min/main.css?h=73e35da5b61b3d3adbcb"
-    integrity="sha512-68vmEI4Dnp/oT5om9pz/gQAvX/qPTrrBZAYBxLOAw/HnlHrmJSf3UFy7tKPHn3fNM4xmo2XUjFw/jlwHN8C37A==">
+    href="https://mnt.io/style/min/main.css?h=377c5634aebb100d9939"
+    integrity="sha512-67WHq6TC2XZ33RUtjA78tfC98wk8hsOZ44VcnFdaYvT0H01yPqGcgpx6A5VZN/U0I1cCa0N0oucqDz9uq5wchA==">
   <link
     rel="stylesheet"
     href="https://mnt.io/style/min/syntax-theme.css?h=39e2e93d96483e84c18d"
@@ -64,7 +64,7 @@
     </li>
     <li>
       <button type="button" id="theme-switcher" title="Change theme" accesskey="t">
-        <svg viewBox="0 0 105 105" class="icon" height="1em" aria-hidden="false">
+        <svg viewBox="0 0 105 105" class="icon hidden" height="1em" aria-hidden="false">
           <description>Light theme</description>
           <path d="m26.3 26.3-4.4-4.4M16.4 50h-6.2m16 23.7L22 78.1m28 5.5v6.2m23.7-16 4.4 4.3M83.6 50h6.2m-16-23.7 4.3-4.4M50 16.4v-6.2M69.5 50c1 18.2-25.4 26.8-35.3 11.5-10.9-13.4 3.4-35 19.9-30.6A20 20 0 0 1 69.5 50Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
         </svg>
@@ -92,7 +92,11 @@
         html.dataset.theme = new_theme;
         localStorage.setItem('theme', new_theme);
 
-        const icon = (i, b) => { switcher.children[i].setAttribute('aria-hidden', b) };
+        const icon = (i, b) => {
+          const child = switcher.children[i];
+          child.setAttribute('aria-hidden', b);
+          child.classList.toggle('hidden');
+        };
         const light = 0;
         const dark = 1;
 
@@ -165,7 +169,7 @@
       <h1 property="name" style="view-transition-name: article-title-bye-bye-whatsapp-hello">Bye bye WhatsApp, hello ?</h1>
 
       
-  <div class="metadata" data-pagefind-ignore="all">
+  <p class="metadata" data-pagefind-ignore="all">
     <time title="Published date" datetime="2021-01-19" property="datePublished">January 19, 2021</time>
     <span title="Reading time" property="timeRequired" content="PT7M">7 minutes read</span>
     
@@ -174,7 +178,7 @@
       <meta property="description" content="A rare article written in French discussing WhatsApp and its alternatives." />
       
     
-  </div>
+  </p>
 
     </header><p>Ce billet est en français, essentiellement à destination de mes ami(e)s
 et familles, il sert à vulgariser très rapidement les enjeux autour de
@@ -431,7 +435,7 @@ abus de langage.</p>
     <nav class="previous-next-articles">
       <h2>Read other articles</h2>
 
-      <p><a href="https://mnt.io/articles/announcing-the-first-java-library-to-run-webassembly-wasmer-jni/" class="button text-align-start">❮ Announcing the first Java library to run WebAssembly: Wasmer JNI</a><a href="https://mnt.io/articles/i-leave-wasmer/" class="button text-align-end">I've loved Wasmer, I still love Wasmer ❯</a></p>
+      <p><a href="https://mnt.io/articles/announcing-the-first-java-library-to-run-webassembly-wasmer-jni/" class="button text-align-start"><span aria-hidden="true">❮ </span>Announcing the first Java library to run WebAssembly: Wasmer JNI</a><a href="https://mnt.io/articles/i-leave-wasmer/" class="button text-align-end">I've loved Wasmer, I still love Wasmer<span aria-hidden="true"> ❯</span></a></p>
     </nav>
   </article>
 
@@ -459,6 +463,7 @@ abus de langage.</p>
         <li><a href="https://blog.m-ou.se/">m-ou.se</a></li>
         <li><a href="https://nadrieril.github.io/">nadrieril</a></li>
         <li><a href="https://orlp.net/blog/">orlp</a></li>
+        <li><a href="https://www.sarasoueidan.com/">sarasoueidan</a></li>
         <li><a href="https://smallcultfollowing.com/babysteps/blog/">smallcultfollowing</a></li>
         <li><a href="https://without.boats/blog/">without.boats</a></li>
         <li><a href="https://blog.yoshuawuyts.com/">yoshuawuyts</a></li>
