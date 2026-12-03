@@ -663,29 +663,10 @@ mark {
   padding-inline: var(--space-very-small);
 }
 
-article hr {
-  width: 20%;
+[role="separator"] {
+  height: 12px;
   margin-inline: auto;
-  overflow: visible;
-  text-align: center;
-  height: 2px; /* browser' default */
-  border: none;
-  border-block-start: 2px var(--border-color-lighter) solid;
-
-  &::after {
-    --_height: 20px;
-
-    content: '';
-    position: relative;
-    display: inline-block;
-    background: var(--border-color-lighter);
-    mask:
-      url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 20"><path d="m25 3.6 6.3 6.4-6.3 6.3-6.4-6.3zm17 .1 6.4 6.3-6.4 6.4-6.4-6.4zM8 3.6l6.4 6.4L8 16.3 1.6 10z"/></svg>')
-      no-repeat;
-    height: var(--_height);
-    width: 50px;
-    top: calc(var(--_height) / -2 - 1px);
-  }
+  fill: var(--border-color-lighter);
 }
 
 math {
