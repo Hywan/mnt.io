@@ -16,7 +16,7 @@ moment: a pool implementation. Today, I'm thrilled to announce I'm releasing
 [`flaque`], a fast, concurrent, lock-free, and sometimes wait-free, pool
 implementation.
 
----
+{{ <hr /> }}
 
 A _pool_ is a limited-sized collection of _objects_. When an object is fetched
 from the pool, the number of available objects decreases by one. Once the
