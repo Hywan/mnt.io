@@ -63,6 +63,8 @@
 </head>
 <body class="content-grid">
 
+<a id="skip-link" href="#main" tabindex="0"><span>Skip to main content</span></a>
+
 <nav id="menu" class="full-width content-grid">
   <menu>
     <li><a href="/" accesskey="h">Home</a></li>
@@ -178,7 +180,7 @@
 
 <dialog id="search" tabindex="-1" closedby="any"><search></search></dialog>
 
-<main class="full-width content-grid" vocab="https://schema.org">
+<main id="main" class="full-width content-grid" vocab="https://schema.org">
 {% block body %}
   Block `body` is undefined
 {% endblock body %}
