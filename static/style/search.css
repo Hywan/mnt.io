@@ -5,17 +5,17 @@
   --_border-size: 4px;
   position: fixed;
 
-  width: min(100%, var(--content-max-width));
+  inline-size: min(100%, var(--content-max-width));
   margin-inline: auto;
 
   /* Open */
   top: 10vh;
-  height: var(--_height);
+  block-size: var(--_height);
   overflow-y: auto;
 
   /* Closed */
   &:has(input:placeholder-shown) {
-    height: calc(var(--_input-height) + 2 * var(--_border-size));
+    block-size: calc(var(--_input-height) + 2 * var(--_border-size));
     overflow-y: none;
   }
 
@@ -36,8 +36,8 @@
 
   .pagefind-ui {
     .pagefind-ui__search-input {
-      width: 100%;
-      height: var(--_input-height);
+      inline-size: 100%;
+      block-size: var(--_input-height);
       margin: 1px 0 0 0;
       padding: 0;
       border-width: 0 0 1px 0;
@@ -54,7 +54,7 @@
     .pagefind-ui__results-area {
       padding: var(--space);
       overflow: auto;
-      height: calc(var(--_height) - var(--_input-height));
+      block-size: calc(var(--_height) - var(--_input-height));
 
       .pagefind-ui__message {
         color: var(--color-light-darker);
@@ -67,7 +67,7 @@
 
         & ~ .pagefind-ui__button {
           margin-block-start: var(--space-large);
-          width: 100%;
+          inline-size: 100%;
         }
 
         .pagefind-ui__result {
