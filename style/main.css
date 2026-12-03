@@ -532,7 +532,6 @@ figure {
   }
 }
 
-
 svg.schema {
   text {
     fill: var(--color-svg-schema-dark);
@@ -693,6 +692,33 @@ math {
 .math-container:has(math[display='block']) {
   max-width: 100%;
   overflow: scroll;
+}
+
+#skip-link {
+  z-index: calc(infinity);
+
+  position: fixed;
+  inset: 0;
+  transform: translateY(-150vh);
+  display: grid;
+  place-content: center;
+  backdrop-filter: blur(var(--blur)) brightness(50%) grayscale(60%);
+  text-decoration:none;
+
+  span {
+    display: block;
+    font-family: var(--font-chrome);
+    text-align: center;
+    text-transform: uppercase;
+    padding: var(--space-very-large);
+    border: var(--border-width) var(--color-accent) solid;
+    border-radius: var(--border-radius);
+    background: var(--color-canvas);
+  }
+  
+  &:focus, &:focus-visible {
+    transform: translateY(0);
+  }
 }
 
 .content-grid {
