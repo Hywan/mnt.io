@@ -106,6 +106,7 @@ p, h1, h2, h3, h4, h5, h6 {
   --text-size: 1.05rem;
   --text-small-size: .9rem;
   --text-line-height: 1.5;
+  --text-small-line-height: 1.2;
 
   --heading-size-1: 1.8em;
   --heading-size-2: 1.4em;
@@ -1050,13 +1051,15 @@ article {
 }
 
 .metadata {
-  margin: 0;
+  color: var(--color-light-darker);
+  font-family: var(--font-chrome);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-line-height);
+
+  margin-block-start: var(--space-small);
 
   > * {
     display: inline-block;
-    color: var(--color-light-darker);
-    font-family: var(--font-chrome);
-    font-size: var(--text-small-size);
 
     &:not(:last-child) {
       margin-inline-end: var(--space-large);
