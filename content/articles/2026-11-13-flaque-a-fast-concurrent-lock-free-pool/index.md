@@ -38,7 +38,7 @@ Rust SDK][`matrix-rust-sdk`]. Not only I can write benchmarks for `flaque`
 itself, but I can have real life results on real applications used by millions
 of users (from [Element X], [Fractal] and others) on various devices!
 
-### `flaque`'s Benchmarks
+### Micro Benchmarks
 
 In the past, we tried to address some `deadpool`'s performance
 issues[^matrix-rust-sdk#pr/5841] or bugs[^deadpool#pr/461][^deadpool#pr/453],
@@ -76,7 +76,7 @@ Now, the big table.
 <figure>
 
 <div class="overflow-inline">
-<table>
+<table class="cell-numeric">
 <thead>
   <tr>
     <th colspan="3"></th>
@@ -142,16 +142,16 @@ Now, the big table.
   </tr>
   <tr>
     <th scope="row"><em>speed up</em></th>
-    <td><em>1.4</em></td>
-    <td><em>1.4</em></td>
-    <td><em>1.5</em></td>
-    <td><em>1.5</em></td>
+    <td><em>1.40</em></td>
+    <td><em>1.40</em></td>
+    <td><em>1.50</em></td>
+    <td><em>1.50</em></td>
     <td></td>
     <td></td>
-    <td><em>1.4</em></td>
-    <td><em>1.4</em></td>
-    <td><em>1.5</em></td>
-    <td><em>1.5</em></td>
+    <td><em>1.40</em></td>
+    <td><em>1.40</em></td>
+    <td><em>1.50</em></td>
+    <td><em>1.50</em></td>
     <td></td>
     <td></td>
   </tr>
@@ -192,18 +192,18 @@ Now, the big table.
   </tr>
   <tr>
     <th scope="row"><em>speed up</em></th>
-    <td><em>1.9</em></td>
-    <td><em>2.0</em></td>
-    <td><em>1.7</em></td>
-    <td><em>1.4</em></td>
-    <td><em>2.0</em></td>
-    <td><em>2.1</em></td>
-    <td><em>1.9</em></td>
-    <td><em>2.0</em></td>
-    <td><em>1.7</em></td>
-    <td><em>1.4</em></td>
-    <td><em>2.0</em></td>
-    <td><em>2.1</em></td>
+    <td><em>1.90</em></td>
+    <td><em>2.00</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.40</em></td>
+    <td><em>2.00</em></td>
+    <td><em>2.10</em></td>
+    <td><em>1.90</em></td>
+    <td><em>2.00</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.40</em></td>
+    <td><em>2.00</em></td>
+    <td><em>2.10</em></td>
   </tr>
   <tr>
     <th scope="row" rowspan="3">512 (large)</th>
@@ -242,18 +242,18 @@ Now, the big table.
   </tr>
   <tr>
     <th scope="row"><em>speed up</em></th>
-    <td><em>1.9</em></td>
-    <td><em>2.0</em></td>
-    <td><em>1.7</em></td>
-    <td><em>1.6</em></td>
-    <td><em>1.7</em></td>
-    <td><em>1.6</em></td>
-    <td><em>1.9</em></td>
-    <td><em>2.0</em></td>
-    <td><em>1.7</em></td>
-    <td><em>1.6</em></td>
-    <td><em>1.7</em></td>
-    <td><em>1.6</em></td>
+    <td><em>1.90</em></td>
+    <td><em>2.00</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.60</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.60</em></td>
+    <td><em>1.90</em></td>
+    <td><em>2.00</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.60</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.60</em></td>
   </tr>
 </tbody>
 </table>
@@ -276,19 +276,22 @@ At worse, it is only 1.4 times faster.
 I was extremely surprised and happy by these results! When improving
 performance, winning 1% is already huge, but 200%… is… unhoped-for!
 
-### Matrix Rust SDK's Benchmarks
+### Benchmarks
 
 I've written a patch[^matrix-rust-sdk#pr/7615] to replace `deadpool` by `flaque`
-inside the `matrix-sdk-sqlite` crate. It allowed me to run benchmarks from the
-entire SDK to see how impactful `flaque` is.
+inside the `matrix-sdk-sqlite` crate, part of the Matrix Rust SDK project. It
+allowed me to run benchmarks from the entire SDK to see how impactful `flaque`
+is.
 
 I will save you a big table with too many details. Instead, let's see the
-relative changes in time and throughput for many of the benchmarks:
+relative changes in time and throughput for many of the benchmarks. The _Group_,
+_Benchmark_ and _Parameters_ column do not really matter in our context: the
+important bits are the _Change in time_ and _Change in throughput_ columns.
 
 <figure>
 
 <div class="overflow-inline">
-<table>
+<table class="cell-numeric">
 <thead>
   <tr>
     <th scope="col">Group</th>
@@ -405,7 +408,8 @@ analysed, changes are ranging from -7% to -16%.
 The _RoomList_ benchmark is close to real edge cases. Noticing a -7% difference
 is quite huge. The _Event Cache: thread read receipts, first sync_ benchmark
 mimics a real use case many users are experiencing. Noticing a -36% to -69%
-difference was unexpected and very welcomed.
+difference was unexpected and very welcomed. They represent real changes for
+real applications.
 
 </figcaption>
 
@@ -422,12 +426,14 @@ a _desired_ size— that is, internally, a power of 2 with a minimum of 8
 (<math><msup><mn>2</mn><mn>3</mn></msup></math>). The pool also creates objects
 lazily, on-demand, with an _object builder_. It can either be synchronous or
 asynchronous, and either fallible (i.e. it can return a `Result`) or infallible.
-It is reflected with the constructor:
+It is reflected with the constructor of [`Pool`][`flaque::Pool`]:
 
-- `new(desired_size: usize, builder: B)` where `B: SyncBuilder<T>` builds a pool
-  with a synchronous object builder,
-- `new_with_async_builder(desired_size: usize, builder B)` where
-  `B: AsyncBuilder<T>` builds a pool with an asynchronous object builder.
+- `new(desired_size: usize, builder: B)` where [`B:
+  SyncBuilder<T>`][`flaque::SyncBuilder`] builds a pool with a synchronous
+  object builder,
+- `new_with_async_builder(desired_size: usize, builder B)` where [`B:
+  AsyncBuilder<T>`][`flaque::AsyncBuilder`] builds a pool with an asynchronous
+  object builder.
 
 To know the final size computed by the pool, one can use the `size` method.
 
@@ -575,6 +581,43 @@ pool. That's pretty straightforward to use.
 
 ## How to Test It?
 
+`flaque` is tested with [`miri`] and Loom. Loom is an extremely valuable tool to
+test concurrent programs. In a nutshell, one writes a test or more tests, then
+executes them with `loom`, using some types from the `loom` crate instead of
+`core` or `std`, such as `UnsafeCell`, `Arc`, `mpsc::Sender`, `mpsc::Receiver`
+and so on.
+
+{% <procureur> %}
+
+Loom is a tool for testing concurrent programs.
+
+At a high level, it runs tests many times, permuting the possible concurrent
+executions of each test according to what constitutes valid executions under
+the [C11 memory model]. It then uses state reduction techniques to avoid
+combinatorial explosion of the number of possible executions.
+
+Testing concurrent programs is challenging; concurrent strands of execution
+can interleave in all sorts of ways, and each such interleaving might expose a
+concurrency bug in the program. Some bugs may be so rare that they only occur
+under a very small set of possible executions, and may not surface even if you
+run the code millions or billions of times.
+
+Loom provides a way to deterministically explore the various possible execution
+permutations without relying on random executions. This allows you to write
+tests that verify that your concurrent code is correct under all executions, not
+just “most of the time”.
+
+[C11 memory model]: https://en.cppreference.com/w/cpp/atomic/memory_order
+
+{% </procureur> %}
+
+Because Loom runs the code in a deterministic way, once a bug is found, it's
+wretchedly easy to replay it. Loom is the only Rust tool I know that does this:
+it guarantees to detect very complex bugs in a concurrent program… _if_ your
+tests exhibit them. A test _never_ shows the absence of bugs. They are used to
+ensure we are not introducing bugs. That's very different. Writing good tests is
+different topic I have some knowledge about[^my-research].
+
 [`flaque`]: https://codeberg.org/hywan/flaque
 [`deadpool`]: https://github.com/deadpool-rs/deadpool/
 [`matrix-rust-sdk`]: https://github.com/matrix-org/matrix-rust-sdk
@@ -582,6 +625,11 @@ pool. That's pretty straightforward to use.
 [Element]: https://element.io
 [Element X]: https://element.io/en/app
 [Fractal]: https://en.wikipedia.org/wiki/Fractal_(software)
+[`flaque::Pool`]: https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html
+[`flaque::SyncBuilder`]: https://docs.rs/flaque/0.3.2/flaque/trait.SyncBuilder.html
+[`flaque::AsyncBuilder`]: https://docs.rs/flaque/0.3.2/flaque/trait.AsyncBuilder.html
+[`miri`]: https://github.com/rust-lang/miri
+[`loom`]: https://docs.rs/loom/
 
 [^deadpool-downloads]: [The project counts 192 million of
     downloads](https://crates.io/crates/deadpool) at the time of writing.
@@ -594,3 +642,5 @@ pool. That's pretty straightforward to use.
     ([`deadpool` PR #453](https://github.com/deadpool-rs/deadpool/pull/453))</cite>.
 [^matrix-rust-sdk#pr/7615]: <cite>Replace `deadpool` by `flaque`
     ([`matrix-rust-sdk` PR #7615](https://github.com/matrix-org/matrix-rust-sdk/pull/7615))</cite>.
+[^my-research]: [See my research articles about Automatic Test
+    Generation](https://dblp.org/pid/70/10366).
