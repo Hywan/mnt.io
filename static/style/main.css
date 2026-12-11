@@ -1218,8 +1218,12 @@ article {
 .text-align-start { text-align: start }
 .text-align-end { text-align: end }
 
-.footnote-reference a {
+.footnote-reference {
   margin-inline: var(--space-very-very-small);
+
+  &:has(~ &) {
+    margin-inline-end: 0;
+  }
 }
 
 .icon {
