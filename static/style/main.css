@@ -579,7 +579,7 @@ table {
   }
 
   th, td {
-    padding: var(--space-very-small) var(--space-small);
+    padding: var(--space-very-small) var(--space);
     border: var(--border-width) var(--border-color) solid;
     border-style: solid solid none none;
   }
@@ -594,6 +594,10 @@ table {
         border-block-start-style: none;
       }
     }
+  }
+
+  &.cell-numeric td, td.cell-numeric {
+    text-align: end;
   }
 }
 
