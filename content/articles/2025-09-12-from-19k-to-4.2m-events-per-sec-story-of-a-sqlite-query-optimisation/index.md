@@ -407,48 +407,48 @@ are the before/after results.
 
 <figure>
 <div class="overflow-inline">
-  <table>
+  <table class="cell-numeric">
     <thead>
       <tr>
-        <th></th>
-        <th title="0.95 confidence level">Lower bound</th>
-        <th>Estimate</th>
-        <th title="0.95 confidence level">Upper bound</th>
+        <th scope="col"></th>
+        <th scope="col" title="0.95 confidence level">Lower bound</th>
+        <th scope="col">Estimate</th>
+        <th scope="col" title="0.95 confidence level">Upper bound</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td>Throughput</td>
+        <th scope="row">Throughput</th>
         <td>19.832 Kelem/s</td>
         <td>19.917 Kelem/s</td>
         <td>19.999 Kelem/s</td>
       </tr>
       <tr>
-        <td><math><msup><mi>R</mi><mn>2</mn></msup></math></td>
+        <th scope="row"><math><msup><mi>R</mi><mn>2</mn></msup></math></th>
         <td>0.0880234</td>
         <td>0.1157540</td>
         <td>0.0857823</td>
       </tr>
       <tr>
-        <td>Mean</td>
+        <th scope="row">Mean</th>
         <td>500.03 ms</td>
         <td>502.08 ms</td>
         <td>504.24 ms</td>
       </tr>
       <tr>
-        <td title="Standard Deviation">Std. Dev.</td>
+        <th scope="row" title="Standard Deviation">Std. Dev.</th>
         <td>2.2740 ms</td>
         <td>3.6256 ms</td>
         <td>4.1963 ms</td>
       </tr>
       <tr>
-        <td>Median</td>
+        <th scope="row">Median</th>
         <td>498.23 ms</td>
         <td>500.93 ms</td>
         <td>506.25 ms</td>
       </tr>
       <tr>
-        <td title="Median Absolute Deviation">MAD</td>
+        <th scope="row" title="Median Absolute Deviation">MAD</th>
         <td>129.84 µs</td>
         <td>4.1713 ms</td>
         <td>6.1184 ms</td>
@@ -499,48 +499,48 @@ are the before/after results.
 
 <figure>
 <div class="overflow-inline">
-  <table>
+  <table class="cell-numeric">
     <thead>
       <tr>
-        <th></th>
-        <th title="0.95 confidence level">Lower bound</th>
-        <th>Estimate</th>
-        <th title="0.95 confidence level">Upper bound</th>
+        <th scope="col"></th>
+        <th scope="col" title="0.95 confidence level">Lower bound</th>
+        <th scope="col">Estimate</th>
+        <th scope="col" title="0.95 confidence level">Upper bound</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td>Throughput</td>
+        <th scope="row">Throughput</th>
         <td>251.61 Kelem/s</td>
         <td>251.84 Kelem/s</td>
         <td>251.98 Kelem/s</td>
       </tr>
       <tr>
-        <td><math><msup><mi>R</mi><mn>2</mn></msup></math></td>
+        <th scope="row"><math><msup><mi>R</mi><mn>2</mn></msup></math></th>
         <td>0.9999778</td>
         <td>0.9999833</td>
         <td>0.9999673</td>
       </tr>
       <tr>
-        <td>Mean</td>
+        <th scope="row">Mean</th>
         <td>39.684 ms</td>
         <td>39.703 ms</td>
         <td>39.726 ms</td>
       </tr>
       <tr>
-        <td title="Standard Deviation">Std. Dev.</td>
+        <th scope="row" title="Standard Deviation">Std. Dev.</th>
         <td>8.8237 µs</td>
         <td>35.948 µs</td>
         <td>47.987 µs</td>
       </tr>
       <tr>
-        <td>Median</td>
+        <th scope="row">Median</th>
         <td>39.683 ms</td>
         <td>39.691 ms</td>
         <td>39.725 ms</td>
       </tr>
       <tr>
-        <td title="Median Absolute Deviation">MAD</td>
+        <th scope="row" title="Median Absolute Deviation">MAD</th>
         <td>1.9369 µs</td>
         <td>13.000 µs</td>
         <td>50.566 µs</td>
@@ -679,48 +679,48 @@ say!
 
 <figure>
 <div class="overflow-inline">
-  <table>
+  <table class="cell-numeric">
     <thead>
       <tr>
-        <th></th>
-        <th title="0.95 confidence level">Lower bound</th>
-        <th>Estimate</th>
-        <th title="0.95 confidence level">Upper bound</th>
+        <th scope="col"></th>
+        <th scope="col" title="0.95 confidence level">Lower bound</th>
+        <th scope="col">Estimate</th>
+        <th scope="col" title="0.95 confidence level">Upper bound</th>
       </tr>
     </thead>
     <tbody>
       <tr>
-        <td>Throughput</td>
+        <th scope="row">Throughput</th>
         <td>4.1490 Melem/s</td>
         <td>4.1860 Melem/s</td>
         <td>4.2221 Melem/s</td>
       </tr>
       <tr>
-        <td><math><msup><mi>R</mi><mn>2</mn></msup></math></td>
+        <th scope="row"><math><msup><mi>R</mi><mn>2</mn></msup></math></th>
         <td>0.9961591</td>
         <td>0.9976310</td>
         <td>0.9960356</td>
       </tr>
       <tr>
-        <td>Mean</td>
+        <th scope="row">Mean</th>
         <td>2.3670 ms</td>
         <td>2.3824 ms</td>
         <td>2.3984 ms</td>
       </tr>
       <tr>
-        <td title="Standard Deviation">Std. Dev.</td>
+        <th scope="row" title="Standard Deviation">Std. Dev.</th>
         <td>16.065 µs</td>
         <td>26.872 µs</td>
         <td>31.871 µs</td>
       </tr>
       <tr>
-        <td>Median</td>
+        <th scope="row">Median</th>
         <td>2.3556 ms</td>
         <td>2.3801 ms</td>
         <td>2.4047 ms</td>
       </tr>
       <tr>
-        <td title="Median Absolute Deviation">MAD</td>
+        <th scope="row" title="Median Absolute Deviation">MAD</th>
         <td>3.8003 µs</td>
         <td>36.438 µs</td>
         <td>46.445 µs</td>
