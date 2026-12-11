@@ -9,10 +9,10 @@ table_of_contents = true
 pinned = true
 +++
 
-It's been a couple of months that, on my hobby time, I got
+It's been a couple of months that, on my spare time, I got
 <del>obsessed</del><ins>passionate</ins> by concurrent, non-blocking data
-structures. To learn and experiment, I picked a project I had in mind for a
-moment: a pool implementation. Today, I'm thrilled to announce I'm releasing
+structures. To learn and to experiment, I picked a project I had in mind for
+a moment: A pool implementation. Today, I'm thrilled to announce I'm releasing
 [`flaque`], a fast, concurrent, lock-free, and sometimes wait-free, pool
 implementation.
 
@@ -24,19 +24,21 @@ fetched object is dropped, it goes back into the _pool_, and the number of
 available objects increases by one. Being as fast as possible, avoiding
 blocking, and, whenever possible, avoiding waiting, is the name of the game.
 
-This project sounded “simple” enough to be a nice playground. How credulous was
-I. To start off, with the hope of tempting your attention, let's talk about
-results.
+This project sounded “marked out” enough to be a nice playground. <q>Simple
+project</q> was I thinking; how credulous was I. Nevertheless, to start off,
+with the hope of tempting your attention, let's talk about results.
 
 ## Results
 
-When talking about pool implementation in Rust, the elephant in the room
-is [`deadpool`], perhaps the most popular library[^deadpool-downloads].
+When talking pool implementation in Rust, the elephant in the room is
+[`deadpool`], perhaps the most popular library[^deadpool-downloads].
 Coincidentally, the [Matrix Rust SDK uses it][matrix-rust-sdk-uses-deadpool].
 Coincidentally again, I'm being sponsored by [Element] to work on the [Matrix
 Rust SDK][`matrix-rust-sdk`]. Not only I can write benchmarks for `flaque`
 itself, but I can have real life results on real applications used by millions
-of users (from Element X, Fractal and others) on various devices!
+of users (from [Element X], [Fractal] and others) on various devices!
+
+### `flaque`'s Benchmarks
 
 In the past, we tried to address some `deadpool`'s performance
 issues[^matrix-rust-sdk#pr/5841] or bugs[^deadpool#pr/461][^deadpool#pr/453],
@@ -44,11 +46,14 @@ but we knew other problems were still present, which was one of the motivations
 for me to work on `flaque`. Anyway, it's time to benchmark `flaque` vs.
 `deadpool`.
 
-The most common case is to get an object and wait on one to be available, i.e.
-running the following code:
+The most common case is to get an object by waiting on one to be available, then
+later drop the object to make it available in the pool again, i.e. running the
+following code:
 
 ```rust
 let object = pool.get().await;
+// Do nothing with `object`.
+drop(object);
 ```
 
 I tried to vary the pool size, the number of readers, and the number of threads.
@@ -271,6 +276,145 @@ At worse, it is only 1.4 times faster.
 I was extremely surprised and happy by these results! When improving
 performance, winning 1% is already huge, but 200%… is… unhoped-for!
 
+### Matrix Rust SDK's Benchmarks
+
+I've written a patch[^matrix-rust-sdk#pr/7615] to replace `deadpool` by `flaque`
+inside the `matrix-sdk-sqlite` crate. It allowed me to run benchmarks from the
+entire SDK to see how impactful `flaque` is.
+
+I will save you a big table with too many details. Instead, let's see the
+relative changes in time and throughput for many of the benchmarks:
+
+<figure>
+
+<div class="overflow-inline">
+<table>
+<thead>
+  <tr>
+    <th scope="col">Group</th>
+    <th scope="col">Benchmark</th>
+    <th scope="col">Parameters</th>
+    <th scope="col">Change in time</th>
+    <th scope="col">Change in throughput</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" rowspan="3">Event Cache: room updates</th>
+    <th scope="row" rowspan="3">Find event relations</th>
+    <th>10 events</th>
+    <td>-56%</td>
+    <td>+127%</td>
+  </tr>
+  <tr>
+    <th>100 events</th>
+    <td>-48%</td>
+    <td>+92%</td>
+  </tr>
+  <tr>
+    <th>1000 events</th>
+    <td>-56%</td>
+    <td>+126%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="6">Event Cache: thread read receipts</th>
+    <th scope="row" rowspan="2">Known threads, other receipts</th>
+    <th>10 threads</th>
+    <td>-31%</td>
+    <td>+44%</td>
+  </tr>
+  <tr>
+    <th>100 threads</th>
+    <td>-13%</td>
+    <td>+15%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="2">Known threads, own receipts</th>
+    <th>10 threads</th>
+    <td>-46%</td>
+    <td>+86%</td>
+  </tr>
+  <tr>
+    <th>100 threads</th>
+    <td>-42%</td>
+    <td>+72%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="2">Unknown threads, other receipts</th>
+    <th>10 threads</th>
+    <td>-32%</td>
+    <td>+47%</td>
+  </tr>
+  <tr>
+    <th>100 threads</th>
+    <td>-16%</td>
+    <td>+19%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="2">Event Cache: thread read receipts, first sync</th>
+    <th scope="row" rowspan="2">Unknown threads, own receipts</th>
+    <th>100 threads</th>
+    <td>-36%</td>
+    <td>+56%</td>
+  </tr>
+  <tr>
+    <th>600 threads</th>
+    <td>-69%</td>
+    <td>+223%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="4">LinkedChunk: reading</th>
+    <th scope="row" rowspan="4">Lazy loader</th>
+    <th>10 chunks</th>
+    <td>-40%</td>
+    <td>+67%</td>
+  </tr>
+  <tr>
+    <th>100 chunks</th>
+    <td>-21%</td>
+    <td>+26%</td>
+  </tr>
+  <tr>
+    <th>1000 chunks</th>
+    <td>-14%</td>
+    <td>+16%</td>
+  </tr>
+  <tr>
+    <th>10_000 chunks</th>
+    <td>-8%</td>
+    <td>+8%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="4">RoomList</th>
+    <th scope="row" rowspan="4">Create</th>
+    <th>1000 rooms × 1000 events</th>
+    <td>-7%</td>
+    <td>+6%</td>
+  </tr>
+</tbody>
+</table>
+</div>
+
+<figcaption>
+
+For benchmarks that put pressure on the database (here, SQLite), changes are
+ranging from -30% to -60%. For benchmarks that involve more “Rust code”, i.e.
+where the database relatively represents a smaller portion of the code being
+analysed, changes are ranging from -7% to -16%.
+
+The _RoomList_ benchmark is close to real edge cases. Noticing a -7% difference
+is quite huge. The _Event Cache: thread read receipts, first sync_ benchmark
+mimics a real use case many users are experiencing. Noticing a -36% to -69%
+difference was unexpected and very welcomed.
+
+</figcaption>
+
+</figure>
+
+I'm not sharing all the benchmarks (the patch contains all the details) but,
+well, at this point, I reckon you got the idea: **`flaque` is faster than
+`deadpool` by a significant margin**.
+
 ## Presentation
 
 `flaque` is a pool implementation. The pool has a size —derived from
@@ -308,11 +452,11 @@ impl Default for T {
 let pool = Pool::new(8, T::default);
 ```
 
-Then come the classical operations: `try_get` and `get`!
+Then comes the classical operations: `try_get` and `get`!
 
 ```rust
 // Let's try to get an object from the pool.
-let Some(object_0) = pool.try_get() else { /* … */ };
+let Ok(object_0) = pool.try_get() else { /* … */ };
 
 // Or, let's wait to get an object from the pool.
 let object_1 = pool.get().await;
@@ -320,10 +464,10 @@ let object_1 = pool.get().await;
 
 `try_get` immediately returns `Ok(object)` if one is available in the pool,
 `Err(_)` otherwise. It also errors if the pool is closed, or if the builder
-fails to build an object. If the object builder is asynchronous, `try_get` is
-asynchronous, but fetching the object is always immediate and synchronous: only
-the “object building” phase is asynchronous, propagating to the whole method
-signature..
+fails to build an object. If the object builder is asynchronous, `try_get`
+becomes asynchronous, but fetching the object is always immediate and
+synchronous: only the “object building” phase is asynchronous, propagating to
+the whole method signature.
 
 `get` is different: it returns a future named `Get`, which resolves to
 `Ok(object)` as soon as an object is available, `Err(_)` otherwise. Similarly to
@@ -345,18 +489,18 @@ immediately available to be fetched with `try_get`, pending `Get` or a new
 
 ### Closing and Reopening
 
-Another important feature that kept my brain busy for a moment was
-_closing the pool_. Once the pool is closed, it can be _reopened_. Thus, we have
-two methods: `close` and `reopen`. Implementing them accurately in a
-non-blocking way was a headache. The behaviour is the following:
+Another important feature that kept my brain busy for a moment was _closing the
+pool_. Once the pool is closed, it can be _reopened_. Thus, we have two methods:
+`close` and `reopen`. Implementing them accurately in a non-blocking way was
+quite a challenge. The behaviour is the following:
 
 - `close` returns a future named `Close`,
 - `Close` resolves once all objects have returned in the pool.
 
-The solution I came with is the following:
+A fundamental part of the solution is the following:
 
-- `close` takes ownership of `self`
-- the pool will be returned back once the future resolves.
+- `close` takes ownership of the pool (!),
+- the pool is returned back by the future once resolved.
 
 This guarantees that it is impossible to reopen the pool, and to fetch new
 objects, while waiting for all objects to return back in the pool.
@@ -406,7 +550,7 @@ The signature of `Pool::close` is:
 fn close(self) -> Close<T, B>
 ```
 
-`Close` is a future that outputs… `Pool<T, B>`, exactly our pool!
+`Close` is a future that outputs… `Pool<T, B>`, precisely our pool!
 
 ```rust
 impl<T, B> Future for Close<T, B> {
@@ -436,13 +580,17 @@ pool. That's pretty straightforward to use.
 [`matrix-rust-sdk`]: https://github.com/matrix-org/matrix-rust-sdk
 [matrix-rust-sdk-uses-deadpool]: https://github.com/matrix-org/matrix-rust-sdk/blob/b93751e93da6949a6a8ef8ff0b2c1c8faacaf677/crates/matrix-sdk-sqlite/Cargo.toml#L35-L36
 [Element]: https://element.io
+[Element X]: https://element.io/en/app
+[Fractal]: https://en.wikipedia.org/wiki/Fractal_(software)
 
-[^deadpool-downloads]: [The project counts 173 million of
+[^deadpool-downloads]: [The project counts 192 million of
     downloads](https://crates.io/crates/deadpool) at the time of writing.
 [^matrix-rust-sdk#pr/5841]: <cite>Replace `deadpool-sqlite` by our own
     implementation
-    ([`matrix-rust-sdk` PR #5841](https://github.com/matrix-org/matrix-rust-sdk/pull/5841))</cite>.
+    ([`matrix-rust-sdk` PR #5841](https://github.com/matrix-org/matrix-rust-sdk/pull/5841))</cite>.
 [^deadpool#pr/461]: <cite>Fix a panic when calling `JoinError::into_panic`
-    ([`deadpool` PR #461](https://github.com/deadpool-rs/deadpool/pull/461))</cite>.
+    ([`deadpool` PR #461](https://github.com/deadpool-rs/deadpool/pull/461))</cite>.
 [^deadpool#pr/453]: <cite>Remove a double call to `PoolBuilder::runtime`
-    ([`deadpool` PR #453](https://github.com/deadpool-rs/deadpool/pull/453))</cite>.
+    ([`deadpool` PR #453](https://github.com/deadpool-rs/deadpool/pull/453))</cite>.
+[^matrix-rust-sdk#pr/7615]: <cite>Replace `deadpool` by `flaque`
+    ([`matrix-rust-sdk` PR #7615](https://github.com/matrix-org/matrix-rust-sdk/pull/7615))</cite>.
