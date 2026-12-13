@@ -25,10 +25,11 @@ input, button, textarea, select {
   }
 }
 
-  button {
-     color: var(--color-dark);
-     background: var(--color-accent);
-  }
+button {
+   color: var(--color-dark);
+   text-wrap: balance;
+   background: var(--color-accent);
+}
 
 p, h1, h2, h3, h4, h5, h6 {
   overflow-wrap: break-word;
@@ -1027,6 +1028,7 @@ article {
 .button {
   color: var(--color-dark);
   font-family: var(--font-chrome);
+  text-wrap: balance;
   padding: var(--space-small) var(--space);
   border-radius: var(--border-radius);
   corner-shape: var(--corner-shape);
