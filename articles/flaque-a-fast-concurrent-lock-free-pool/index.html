@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+  <meta http-equiv="content-security-policy" content="default-src 'self'; child-src 'self' https://www.youtube-nocookie.com https://media.ccc.de https://player.vimeo.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+  <meta name="viewport" content="width=device-width, minimum-scale=1">
+
+  <title>flaque, a fast, concurrent, lock-free, and sometimes wait-free, pool implementation</title>
+
+  <link
+    rel="icon"
+    href="https://mnt.io/icon.svg"
+    integrity="sha512-VAjmezC71gAQwwfBfnBnDviiV2KgB2gRs7563623d6s9q38ilpiRR/jLalLU2F8Z5e8VLGRMz5clXxu/JG+E2A==">
+  <link
+    rel="stylesheet"
+    href="https://mnt.io/style/min/main.css?h=d017152019ca71c9db0a"
+    integrity="sha512-b22D57of6/YijXoKfX8bie6ij2eHiCKywAmCZRPutQaZd2lIZD2seOgy2KY89Uudx8fBOmxEhzrgR20DVfxdMA==">
+  <link
+    rel="stylesheet"
+    href="https://mnt.io/style/min/syntax-theme.css?h=39e2e93d96483e84c18d"
+    integrity="sha512-MM8ehJf3jLFMAHreklG+ob3VA0pFhj3ul0fz9ty47Qp+8alKIIM0A/47xPLw/XRNyHmYXG2Jgv0IjScvLGsbKA==">
+  <link
+    rel="stylesheet"
+    href="https://mnt.io/style/min/search.css"
+    fetchpriority="low"
+    integrity="sha512-qpgcI8G0u0WQDAqMoMZ54XGQwYa1/t3oYJGo/9dnQVby2zI8pMNTLiEphEPp0bL/lrzz0UQtM8OCocCqeiW9pQ==">
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    href="https://mnt.io/rss.xml"
+    title="All articles">
+  <link
+    rel="alternate"
+    type="application/atom+xml"
+    href="https://mnt.io/atom.xml"
+    title="All articles">
+
+  <meta name="author" content="Ivan Enderlin">
+  <meta name="description" content="I present `flaque`, a pool implementation I&#39;m developing that is fast, lock-free and wait-free. I compare it with `deadpool`: `flaque` is on average 1.7 times faster! I had the chance to replace `deadpool` by `flaque` in the Matrix Rust SDK, and we saw performance improvements from 7% up to 69%!">
+  <meta name="keywords" content="data structure, rust, non-blocking">
+  <meta property="og:title" content="`flaque`, a fast, concurrent, lock-free, and sometimes wait-free, pool implementation">
+  <meta property="og:site_name" content="mnt.io">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/">
+  <meta property="og:image" content="https://mnt.io/image/site-poster.jpg">
+  <meta name="fediverse:creator" content="@hywan@floss.social">
+</head>
+<body class="content-grid">
+
+<a id="skip-link" href="#main" tabindex="0"><span>Skip to main content</span></a>
+
+<nav id="menu" class="full-width content-grid">
+  <menu>
+    <li><a href="/" accesskey="h">Home</a></li>
+    <li><a href="https://mnt.io/articles/" accesskey="a">Articles</a></li>
+    <li><a href="https://mnt.io/series/" accesskey="s">Series</a></li>
+    <li><a href="https://matrix.to/#/&#x23;mnt_io:matrix.org" title="Public Matrix room to discuss about this blog's content" target="_blank" accesskey="d">Discuss</a></li>
+    <li>
+      <button type="button" id="search-opener" title="Search" accesskey="k">
+        <svg viewBox="0 0 105 105" class="icon" height="1em">
+          <description>Search</description>
+          <circle r="36" cx="42" cy="42" fill="none" stroke="currentColor" stroke-width="8" />
+          <line x1="68" y1="68" x2="96" y2="96" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
+        </svg>
+      </button>
+    </li>
+    <li>
+      <button type="button" id="theme-switcher" title="Change theme" accesskey="t">
+        <svg viewBox="0 0 105 105" class="icon hidden" height="1em" aria-hidden="false">
+          <description>Light theme</description>
+          <path d="m26.3 26.3-4.4-4.4M16.4 50h-6.2m16 23.7L22 78.1m28 5.5v6.2m23.7-16 4.4 4.3M83.6 50h6.2m-16-23.7 4.3-4.4M50 16.4v-6.2M69.5 50c1 18.2-25.4 26.8-35.3 11.5-10.9-13.4 3.4-35 19.9-30.6A20 20 0 0 1 69.5 50Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" />
+        </svg>
+        <svg viewBox="0 0 105 105" class="icon" height="1em" aria-hidden="true">
+          <description>Dark theme</description>
+          <path d="M50.8 5.8a44 44 0 0 0-40 30 42 42 0 0 0 1.5 32.4C19.5 86 39.7 96 58.3 94c10.3-1 20-6 26.7-14 2.9-2.5 4.6-6 6.8-9a36 36 0 0 1-38.5-9.6 39 39 0 0 1-11.2-37.5 41 41 0 0 1 8.7-18Z" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </li>
+  </menu>
+</nav>
+
+<script>
+  // Handle the theme setup as soon as possible, even before
+  // `DOMContentLoaded` and `readyState === 'interactive'`.
+  // The idea is to not get a visible flash or a repaint.
+  //
+  // At this point, `#theme-toggler` and `document` both exist.
+  function theme() {
+    const html = document.documentElement;
+    const switcher = document.getElementById('theme-switcher');
+
+    function select(new_theme, with_view_transition) {
+      const update = () => {
+        html.dataset.theme = new_theme;
+        localStorage.setItem('theme', new_theme);
+
+        const icon = (i, b) => {
+          const child = switcher.children[i];
+          child.setAttribute('aria-hidden', b);
+          child.classList.toggle('hidden');
+        };
+        const light = 0;
+        const dark = 1;
+
+        if (new_theme === 'dark') {
+          icon(light, false);
+          icon(dark, true);
+        } else {
+          icon(light, true);
+          icon(dark, false);
+        }
+      };
+
+      if (with_view_transition && document.startViewTransition !== undefined) {
+        const coordinates = switcher.getBoundingClientRect();
+        html.style.setProperty('--switch-theme-x', `${coordinates.x}px`);
+        html.style.setProperty('--switch-theme-y', `${coordinates.y}px`);
+
+        let view_transition = document.startViewTransition(update);
+        view_transition.ready.then(() => {
+          html.classList.add('switching-theme');
+        });
+        view_transition.finished.then(() => {
+          html.classList.remove('switching-theme');
+        });
+      } else {
+        update();
+      }
+    }
+
+    // Set up initial theme.
+    let current_theme = localStorage.getItem('theme');
+
+    // No theme manually selected? Let's fallback on the platform configuration.
+    if (current_theme === null) {
+      if (window.matchMedia) {
+        if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          current_theme = 'dark';
+        } else {
+          current_theme = 'light';
+        }
+      }
+    }
+
+    select(current_theme, false);
+
+    // Listen to platform's theme.
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+        // The platform has changed its theme. If it matches, it has changed
+        // for the dark theme, light otherwise.
+        select(event.matches ? 'dark' : 'light', true);
+      });
+    }
+
+    // Listen to site's theme.
+    switcher.addEventListener('click', (_event) => {
+      select(html.dataset.theme == 'dark' ? 'light': 'dark', true);
+    });
+  }
+
+  theme();
+</script>
+
+<dialog id="search" tabindex="-1" closedby="any"><search></search></dialog>
+
+<main id="main" class="full-width content-grid" vocab="https://schema.org">
+
+  <article class="article draft" typeof="Article" data-pagefind-ignore="all">
+    <header>
+      <h1 property="name" style="view-transition-name: article-title-flaque-a-fast-concurrent-lock-free-pool"><code>flaque</code>, a fast, concurrent, lock-free, and sometimes wait-free, pool implementation</h1>
+
+      
+  <p class="metadata" data-pagefind-ignore="all">
+    <time title="Published date" datetime="2026-11-13" property="datePublished">November 13, 2026</time>
+    <span title="Reading time" property="timeRequired" content="PT17M">17 minutes read</span>
+    
+    <span title="Keywords" property="keywords" content="data structure, rust, non-blocking">
+      Keywords:&nbsp;<a href="/keywords/data-structure" title="All articles matching the `data structure` keyword">data structure</a>, <a href="/keywords/rust" title="All articles matching the `rust` keyword">rust</a>, <a href="/keywords/non-blocking" title="All articles matching the `non-blocking` keyword">non-blocking</a></span>
+    
+      <span><a href="https://github.com/Hywan/mnt.io/edit/main/content/articles/2026-11-13-flaque-a-fast-concurrent-lock-free-pool/index.md" title="Submit a patch for this page">Edit</a> this page</span>
+      
+      <meta property="description" content="I present `flaque`, a pool implementation I&#39;m developing that is fast, lock-free and wait-free. I compare it with `deadpool`: `flaque` is on average 1.7 times faster! I had the chance to replace `deadpool` by `flaque` in the Matrix Rust SDK, and we saw performance improvements from 7% up to 69%!" />
+      
+    
+  </p>
+
+    </header>
+  
+
+  <nav class="toc" data-pagefind-ignore="all">
+    <div class="toc-content">
+      <h2>
+        <svg viewBox="0 0 16 16" class="icon" height="1em" role="presentation">
+          <path fill-rule="evenodd" fill="currentColor" d="M4.5 11.5 5 11h10a.5.5 0 0 1 0 1H5zm-2-4L3 7h10a.5.5 0 0 1 0 1H3zm-2-4L1 3h10a.5.5 0 0 1 0 1H1z"/>
+        </svg><!--
+        -->In this page
+      </h2>
+
+      <ol title="Jump to the following section in this page">
+      <li style="anchor-name: --self; animation-timeline: --toc-timeline-results"><a href="#results">Results</a></li>
+      <li style="anchor-name: --self; animation-timeline: --toc-timeline-installation"><a href="#installation">Installation</a></li>
+      <li style="anchor-name: --self; animation-timeline: --toc-timeline-presentation"><a href="#presentation">Presentation</a></li>
+      <li style="anchor-name: --self; animation-timeline: --toc-timeline-lock-and-wait-free"><a href="#lock-and-wait-free">Lock- and Wait-Free</a></li>
+      <li style="anchor-name: --self; animation-timeline: --toc-timeline-documentation"><a href="#documentation">Documentation</a></li>
+      <li style="anchor-name: --self; animation-timeline: --toc-timeline-testing-approach"><a href="#testing-approach">Testing Approach</a></li>
+      <li style="anchor-name: --self; animation-timeline: --toc-timeline-opportunity-to-learn"><a href="#opportunity-to-learn">Opportunity to Learn</a></li>
+      
+      </ol>
+    </div>
+  </nav>
+  
+<p>It's been a couple of months that, on my spare time, I got
+<del>obsessed</del><ins>passionate</ins> by concurrent, non-blocking data
+structures. To learn and to experiment, I picked a project I had in mind for
+a moment: A pool implementation. Today, I'm thrilled to announce I'm releasing
+<a rel="noopener noreferrer external" target="_blank" href="https://codeberg.org/hywan/flaque"><code>flaque</code></a>, a fast, concurrent, lock-free, and sometimes wait-free, pool
+implementation.</p>
+<svg role="separator" viewBox="0 0 120 20">
+  <circle cx="5" cy="10" r="5" />
+  <circle cx="31" cy="10" r="5" />
+  <circle cx="60" cy="10" r="8" />
+  <circle cx="89" cy="10" r="5" />
+  <circle cx="115" cy="10" r="5" />
+</svg>
+<p>A <em>pool</em> is a limited-sized collection of <em>objects</em>. When an object is fetched
+from the pool, the number of available objects decreases by one. Once the
+fetched object is dropped, it goes back into the <em>pool</em>, and the number of
+available objects increases by one. Being as fast as possible, avoiding
+blocking, and, whenever possible, avoiding waiting, is the name of the game.</p>
+<p>This project sounded “marked out” enough to be a nice playground. <q>Simple
+project</q> was I thinking; how credulous was I. Nevertheless, to start off,
+with the hope of tempting your attention, let's talk about results.</p>
+<h2 id="results">Results<span class="toc-anchor" style="view-timeline-name: --toc-timeline-results"></span>
+<a role="presentation" class="anchor" href="#results" title="Anchor link to this header" data-pagefind-ignore>#</a>
+</h2>
+<p>When talking pool implementation in Rust, the elephant in the room is
+<a rel="noopener noreferrer external" target="_blank" href="https://github.com/deadpool-rs/deadpool/"><code>deadpool</code></a>, perhaps the most popular library<sup class="footnote-reference" id="fr-deadpool-downloads-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-deadpool-downloads">[1]</a></sup>.
+Coincidentally, the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/matrix-org/matrix-rust-sdk/blob/b93751e93da6949a6a8ef8ff0b2c1c8faacaf677/crates/matrix-sdk-sqlite/Cargo.toml#L35-L36">Matrix Rust SDK uses it</a>.
+Simultaneously, I'm sponsored by <a rel="noopener noreferrer external" target="_blank" href="https://element.io">Element</a> to work on the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/matrix-org/matrix-rust-sdk">Matrix Rust
+SDK</a>. Not only I can write benchmarks for <code>flaque</code> itself,
+but I can have real life results from an SDK used by real applications with
+millions of users (from <a rel="noopener noreferrer external" target="_blank" href="https://element.io/en/app">Element X</a>, <a rel="noopener noreferrer external" target="_blank" href="https://en.wikipedia.org/wiki/Fractal_(software)">Fractal</a> and others) on various devices!</p>
+<p>In the past, we tried to address some <code>deadpool</code>'s performance
+issues<sup class="footnote-reference" id="fr-matrix-rust-sdk#pr/5841-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-matrix-rust-sdk#pr/5841">[2]</a></sup> or bugs<sup class="footnote-reference" id="fr-deadpool#pr/461-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-deadpool#pr/461">[3]</a></sup><sup class="footnote-reference" id="fr-deadpool#pr/453-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-deadpool#pr/453">[4]</a></sup>,
+but we knew other problems were still present, which was one of the motivations
+for me to work on <code>flaque</code>.</p>
+<p>Anyway, it's time to benchmark <code>flaque</code> vs. <code>deadpool</code>.</p>
+<h3 id="micro-benchmarks">Micro Benchmarks
+<a role="presentation" class="anchor" href="#micro-benchmarks" title="Anchor link to this header" data-pagefind-ignore>#</a>
+</h3>
+<p>The most common case is to get an object by waiting on one to be available, then
+later drop the object to make it available in the pool again, i.e. running the
+following code:</p>
+<pre class="giallo z-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-18">let</span><span> object</span><span class="z-16"> =</span><span> pool</span><span class="z-16">.</span><span class="z-19">get</span><span>()</span><span class="z-16">.</span><span class="z-18">await</span><span>;</span></span>
+<span class="giallo-l"><span class="z-7 z-i">// Do nothing with `object`.</span></span>
+<span class="giallo-l"><span class="z-19">drop</span><span>(object);</span></span></code></pre>
+<p>I varied the pool size, the number of readers, and the number of threads. For
+each point in this matrix, the benchmarks compute the time in milliseconds,
+and the throughput in millions of objects per second. The results fall in
+3 scenarios:</p>
+<ol>
+<li><strong>No contention</strong> — a pool of size 16, with 8 readers: there are ½ readers
+per object. There is absolutely no contention in this scenario.</li>
+<li><strong>High contention on a small pool</strong> — a pool of size 16, with 2048 readers:
+there are 128 readers per object. We have a contention on this pool, and the
+pool is rather small.</li>
+<li><strong>High contention on a large pool</strong> — a pool of size 512, with 1 million
+readers: there are 2048 readers per object. We still have contention on this
+pool, and the pool is large. It's interesting to measure how the pool
+supports pressure depending of its size.</li>
+</ol>
+<p>Now, the big table.</p>
+<figure>
+<div class="overflow-inline">
+<table class="cell-numeric">
+<thead>
+  <tr>
+    <th colspan="3"></th>
+    <th scope="col" colspan="12">Number of threads</th>
+  </tr>
+  <tr>
+    <th scope="col" rowspan="2">Pool size</th>
+    <th scope="col" rowspan="2">Number of readers</th>
+    <th scope="col" rowspan="2">Library</th>
+    <th scope="col" colspan="6">Time (ms)</th>
+    <th scope="col" colspan="6">Throughput (M<sub>object</sub>/sec)</th>
+  </tr>
+  <tr>
+    <th scope="col">1</th>
+    <th scope="col">2</th>
+    <th scope="col">4</th>
+    <th scope="col">8</th>
+    <th scope="col">16</th>
+    <th scope="col">32</th>
+    <th scope="col">1</th>
+    <th scope="col">2</th>
+    <th scope="col">4</th>
+    <th scope="col">8</th>
+    <th scope="col">16</th>
+    <th scope="col">32</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" rowspan="3">16 (small)</th>
+    <th scope="row" rowspan="3">
+      8
+      (2<sup>3</sup>)
+    </th>
+    <th scope="row"><code>flaque</code></th>
+    <td>0.00203</td>
+    <td>0.00205</td>
+    <td>0.00215</td>
+    <td>0.00227</td>
+    <td></td>
+    <td></td>
+    <td>3.94</td>
+    <td>3.90</td>
+    <td>3.72</td>
+    <td>3.52</td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <th scope="row"><code>deadpool</code></th>
+    <td>0.00286</td>
+    <td>0.00292</td>
+    <td>0.00322</td>
+    <td>0.00333</td>
+    <td></td>
+    <td></td>
+    <td>2.79</td>
+    <td>2.74</td>
+    <td>2.48</td>
+    <td>2.41</td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <th scope="row"><em>speed up</em></th>
+    <td><em>1.40</em></td>
+    <td><em>1.40</em></td>
+    <td><em>1.50</em></td>
+    <td><em>1.50</em></td>
+    <td></td>
+    <td></td>
+    <td><em>1.40</em></td>
+    <td><em>1.40</em></td>
+    <td><em>1.50</em></td>
+    <td><em>1.50</em></td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="3">16 (small)</th>
+    <th scope="row" rowspan="3">
+      2048
+      (2<sup>11</sup>)
+    </th>
+    <th scope="row"><code>flaque</code></th>
+    <td>0.81</td>
+    <td>0.93</td>
+    <td>1.27</td>
+    <td>2.45</td>
+    <td>2.73</td>
+    <td>2.99</td>
+    <td>5.08</td>
+    <td>4.41</td>
+    <td>3.21</td>
+    <td>1.67</td>
+    <td>1.50</td>
+    <td>1.37</td>
+  </tr>
+  <tr>
+    <th scope="row"><code>deadpool</code></th>
+    <td>1.51</td>
+    <td>1.82</td>
+    <td>2.13</td>
+    <td>3.31</td>
+    <td>5.41</td>
+    <td>6.40</td>
+    <td>2.71</td>
+    <td>2.25</td>
+    <td>1.92</td>
+    <td>1.23</td>
+    <td>0.76</td>
+    <td>0.640</td>
+  </tr>
+  <tr>
+    <th scope="row"><em>speed up</em></th>
+    <td><em>1.90</em></td>
+    <td><em>2.00</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.40</em></td>
+    <td><em>2.00</em></td>
+    <td><em>2.10</em></td>
+    <td><em>1.90</em></td>
+    <td><em>2.00</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.40</em></td>
+    <td><em>2.00</em></td>
+    <td><em>2.10</em></td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="3">512 (large)</th>
+    <th scope="row" rowspan="3">
+      1'048'576
+      (2<sup>20</sup>)
+    </th>
+    <th scope="row"><code>flaque</code></th>
+    <td>363.35</td>
+    <td>420.59</td>
+    <td>588.70</td>
+    <td>971.94</td>
+    <td>976.48</td>
+    <td>1035.40</td>
+    <td>5.77</td>
+    <td>4.99</td>
+    <td>3.56</td>
+    <td>2.16</td>
+    <td>2.15</td>
+    <td>2.03</td>
+  </tr>
+  <tr>
+    <th scope="row"><code>deadpool</code></th>
+    <td>705.07</td>
+    <td>850.66</td>
+    <td>1030.10</td>
+    <td>1571.30</td>
+    <td>1661.30</td>
+    <td>1684.20</td>
+    <td>2.97</td>
+    <td>2.47</td>
+    <td>2.04</td>
+    <td>1.33</td>
+    <td>1.26</td>
+    <td>1.25</td>
+  </tr>
+  <tr>
+    <th scope="row"><em>speed up</em></th>
+    <td><em>1.90</em></td>
+    <td><em>2.00</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.60</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.60</em></td>
+    <td><em>1.90</em></td>
+    <td><em>2.00</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.60</em></td>
+    <td><em>1.70</em></td>
+    <td><em>1.60</em></td>
+  </tr>
+</tbody>
+</table>
+</div>
+<figcaption>
+<p><em>Pool size</em> and <em>Number of readers</em> define the 3 scenarios: <em>No contention</em>,
+<em>High contention on a small pool</em>, and <em>High contention on a large pool</em>. For
+each scenario, a <em>speed up</em> row is added to compare <code>flaque</code> and <code>deadpool</code>.</p>
+<p>On average, <code>flaque</code> is 1.7 times faster than <code>deadpool</code>. It is between 1.9 to
+2.1 times faster in 30% of cases. <strong><code>flaque</code> is always faster than <code>deadpool</code></strong>.
+At worse, it is only 1.4 times faster.</p>
+</figcaption>
+</figure>
+<p>I was extremely surprised and happy by these results! When improving
+performance, winning 1% is already huge, but 200%… is… unhoped-for!</p>
+<h3 id="benchmarks">Benchmarks
+<a role="presentation" class="anchor" href="#benchmarks" title="Anchor link to this header" data-pagefind-ignore>#</a>
+</h3>
+<p>I've written a patch<sup class="footnote-reference" id="fr-matrix-rust-sdk#pr/7615-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-matrix-rust-sdk#pr/7615">[5]</a></sup> to replace <code>deadpool</code> by <code>flaque</code>
+inside the <code>matrix-sdk-sqlite</code> crate, part of the Matrix Rust SDK project. It
+allowed me to run benchmarks from the entire SDK to see how impactful <code>flaque</code>
+is.</p>
+<p>I will save you a big table with many details. Instead, let's see the relative
+changes in time and throughput for many of the benchmarks. The <em>Group</em>,
+<em>Benchmark</em> and <em>Parameters</em> columns do not really matter in our context: the
+important bits are the <em>Change in time</em> and <em>Change in throughput</em> columns.</p>
+<figure>
+<div class="overflow-inline">
+<table class="cell-numeric">
+<thead>
+  <tr>
+    <th scope="col">Group</th>
+    <th scope="col">Benchmark</th>
+    <th scope="col">Parameters</th>
+    <th scope="col">Change in time</th>
+    <th scope="col">Change in throughput</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <th scope="row" rowspan="3">Event Cache: room updates</th>
+    <th scope="row" rowspan="3">Find event relations</th>
+    <th>10 events</th>
+    <td>-56%</td>
+    <td>+127%</td>
+  </tr>
+  <tr>
+    <th>100 events</th>
+    <td>-48%</td>
+    <td>+92%</td>
+  </tr>
+  <tr>
+    <th>1000 events</th>
+    <td>-56%</td>
+    <td>+126%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="6">Event Cache: thread read receipts</th>
+    <th scope="row" rowspan="2">Known threads, other receipts</th>
+    <th>10 threads</th>
+    <td>-31%</td>
+    <td>+44%</td>
+  </tr>
+  <tr>
+    <th>100 threads</th>
+    <td>-13%</td>
+    <td>+15%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="2">Known threads, own receipts</th>
+    <th>10 threads</th>
+    <td>-46%</td>
+    <td>+86%</td>
+  </tr>
+  <tr>
+    <th>100 threads</th>
+    <td>-42%</td>
+    <td>+72%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="2">Unknown threads, other receipts</th>
+    <th>10 threads</th>
+    <td>-32%</td>
+    <td>+47%</td>
+  </tr>
+  <tr>
+    <th>100 threads</th>
+    <td>-16%</td>
+    <td>+19%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="2">Event Cache: thread read receipts, first sync</th>
+    <th scope="row" rowspan="2">Unknown threads, own receipts</th>
+    <th>100 threads</th>
+    <td>-36%</td>
+    <td>+56%</td>
+  </tr>
+  <tr>
+    <th>600 threads</th>
+    <td>-69%</td>
+    <td>+223%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="4">LinkedChunk: reading</th>
+    <th scope="row" rowspan="4">Lazy loader</th>
+    <th>10 chunks</th>
+    <td>-40%</td>
+    <td>+67%</td>
+  </tr>
+  <tr>
+    <th>100 chunks</th>
+    <td>-21%</td>
+    <td>+26%</td>
+  </tr>
+  <tr>
+    <th>1000 chunks</th>
+    <td>-14%</td>
+    <td>+16%</td>
+  </tr>
+  <tr>
+    <th>10'000 chunks</th>
+    <td>-8%</td>
+    <td>+8%</td>
+  </tr>
+  <tr>
+    <th scope="row" rowspan="4">RoomList</th>
+    <th scope="row" rowspan="4">Create</th>
+    <th>1000 rooms × 1000 events</th>
+    <td>-7%</td>
+    <td>+6%</td>
+  </tr>
+</tbody>
+</table>
+</div>
+<figcaption>
+<p>For benchmarks that put pressure on the database (here, SQLite), changes are
+ranging from -30% to -60%. For benchmarks that involve more “Rust code”, i.e.
+where the database relatively represents a smaller portion of the code being
+analysed, changes are ranging from -7% to -16%.</p>
+<p>The <em>RoomList</em> benchmark is close to real edge cases. Noticing a -7% difference
+is quite huge. The <em>Event Cache: thread read receipts, first sync</em> benchmark
+mimics a real use case many users are experiencing. Noticing a -36% to -69%
+difference was unexpected and very welcomed. They represent real changes for
+real applications.</p>
+</figcaption>
+</figure>
+<p>I'm not sharing all the benchmarks (the patch contains all the details) but,
+well, at this point, I reckon you got the idea: <strong><code>flaque</code> is faster than
+<code>deadpool</code> by a significant margin</strong>.</p>
+<h2 id="installation">Installation<span class="toc-anchor" style="view-timeline-name: --toc-timeline-installation"></span>
+<a role="presentation" class="anchor" href="#installation" title="Anchor link to this header" data-pagefind-ignore>#</a>
+</h2>
+<p><code>flaque</code> is a regular normal Rust crate (a library), available on
+<a rel="noopener noreferrer external" target="_blank" href="https://crates.io/crates/flaque">crates.io</a>. To add <code>flaque</code> to a Rust project, one can use
+the following command:</p>
+<pre class="giallo z-code" ><code data-lang="shellscript"><span class="giallo-l"><span class="z-4">$</span><span class="z-11"> cargo add flaque</span></span>
+<span class="giallo-l"><span class="z-4">    Updating</span><span class="z-11"> crates.io index</span></span>
+<span class="giallo-l"><span class="z-4">      Adding</span><span class="z-11"> flaque v0.3.2 to dependencies</span></span>
+<span class="giallo-l"><span class="z-4">    Updating</span><span class="z-11"> crates.io index</span></span></code></pre>
+<p>There we are, ready to have fun!</p>
+<h2 id="presentation">Presentation<span class="toc-anchor" style="view-timeline-name: --toc-timeline-presentation"></span>
+<a role="presentation" class="anchor" href="#presentation" title="Anchor link to this header" data-pagefind-ignore>#</a>
+</h2>
+<p><code>flaque</code> is a pool implementation. The pool has a fixed size —derived from
+a <em>desired</em> size— that is, internally, a power of 2 with a minimum of 8
+(<math><msup><mn>2</mn><mn>3</mn></msup></math>). The pool also creates objects
+lazily, on-demand, with an <em>object builder</em>. It can either be synchronous or
+asynchronous, and either fallible (i.e. it can return a <code>Result</code>) or infallible.
+It is reflected with the constructor of <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html"><code>Pool</code></a>:</p>
+<ul>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.new"><code>new(desired_size: usize, builder: B)</code></a> where <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/trait.SyncBuilder.html"><code>B: SyncBuilder&lt;T&gt;</code></a> builds a pool with a synchronous
+object builder,</li>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.new_with_async_builder"><code>new_with_async_builder(desired_size: usize, builder B)</code></a> where <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/trait.AsyncBuilder.html"><code>B: AsyncBuilder&lt;T&gt;</code></a> builds a pool with an asynchronous
+object builder.</li>
+</ul>
+<p>To know the final size computed by the pool, one can use the
+<a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.size"><code>size</code></a> method.</p>
+<p>Here is how it looks:</p>
+<pre class="giallo z-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-18">use</span><span class="z-4"> flaque</span><span class="z-16">::</span><span class="z-4">Pool</span><span>;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-7 z-i">// Let&#39;s define what the pool will hold.</span></span>
+<span class="giallo-l"><span class="z-18">struct</span><span class="z-4"> T</span><span> {</span></span>
+<span class="giallo-l"><span>    x</span><span class="z-16">:</span><span class="z-4"> u8</span><span>,</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-18">impl</span><span class="z-4"> Default</span><span class="z-18"> for</span><span class="z-4"> T</span><span> {</span></span>
+<span class="giallo-l"><span class="z-18">    fn</span><span class="z-19"> default</span><span>()</span><span class="z-16"> -&gt;</span><span class="z-1 z-i"> Self</span><span> {</span></span>
+<span class="giallo-l"><span class="z-1 z-i">        Self</span><span> { x</span><span class="z-16">:</span><span class="z-13"> 0</span><span> }</span></span>
+<span class="giallo-l"><span>    }</span></span>
+<span class="giallo-l"><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-7 z-i">// Let&#39;s create the pool: capacity of 8, and the synchronous infallible</span></span>
+<span class="giallo-l"><span class="z-7 z-i">// builder for the `T`s.</span></span>
+<span class="giallo-l"><span class="z-18">let</span><span> pool</span><span class="z-16"> =</span><span class="z-4"> Pool</span><span class="z-16">::</span><span class="z-19">new</span><span>(</span><span class="z-13">8</span><span>,</span><span class="z-4"> T</span><span class="z-16">::</span><span>default);</span></span></code></pre>
+<p>Then comes the classical operations: <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.try_get"><code>try_get</code></a> and
+<a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.get"><code>get</code></a>!</p>
+<pre class="giallo z-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-7 z-i">// Let&#39;s try to get an object from the pool.</span></span>
+<span class="giallo-l"><span class="z-18">let</span><span class="z-4"> Ok</span><span>(object_0)</span><span class="z-16"> =</span><span> pool</span><span class="z-16">.</span><span class="z-19">try_get</span><span>()</span><span class="z-18"> else</span><span> {</span><span class="z-7 z-i"> /* … */</span><span> };</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-7 z-i">// Or, let&#39;s wait to get an object from the pool.</span></span>
+<span class="giallo-l"><span class="z-18">let</span><span> object_1</span><span class="z-16"> =</span><span> pool</span><span class="z-16">.</span><span class="z-19">get</span><span>()</span><span class="z-16">.</span><span class="z-18">await</span><span>;</span></span></code></pre>
+<p><code>try_get</code> immediately returns <code>Ok(object)</code> if one is available in the pool,
+<code>Err(_)</code> otherwise. It also errors if the pool is closed, or if the builder
+fails to build an object. If the object builder is asynchronous, <code>try_get</code>
+becomes asynchronous, but fetching the object is always immediate and
+synchronous: only the “object building” phase is asynchronous, propagating to
+the whole method signature.</p>
+<p><code>get</code> is different: It returns a future named <code>Get</code>, which resolves to
+<code>Ok(object)</code> as soon as an object is available, <code>Err(_)</code> otherwise. Similarly to
+<code>try_get</code>, it also errors if the pool is closed (before or after the method has
+been called), or if the builder fails to build an object.</p>
+<p>An object is wrapped in an <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Object.html"><code>Object</code></a> type. It can either
+be freshly built from the builder, or “recycled”, i.e. an object that has
+previously been acquired. An object conserves its state.</p>
+<p>It is important to note that an object <strong>owns</strong> the real value <code>T</code>. <code>Object</code>
+<a rel="noopener noreferrer external" target="_blank" href="https://doc.rust-lang.org/std/ops/trait.Deref.html"><code>deref</code></a>s and <a rel="noopener noreferrer external" target="_blank" href="https://doc.rust-lang.org/std/ops/trait.DerefMut.html"><code>deref_mut</code></a>s to <code>T</code>.
+<code>Object</code> doesn't hold a reference to the real value: it owns it.</p>
+<p>When an object is dropped, it returns immediately inside the pool. I would like
+to insist on this details: <em>immediately</em>. It is synchronous, and it is
+immediately available to be fetched with <code>try_get</code>, pending <code>Get</code> or a new
+<code>Get</code>.</p>
+<h3 id="closing-and-reopening">Closing and Reopening
+<a role="presentation" class="anchor" href="#closing-and-reopening" title="Anchor link to this header" data-pagefind-ignore>#</a>
+</h3>
+<p>Another important feature that kept my brain busy for a moment was <em>closing the
+pool</em>. Once the pool is closed, it can be <em>reopened</em>. Thus, we have two methods:
+<code>close</code> and <code>reopen</code>. Accurately implementing them in a non-blocking way was
+quite a challenge. The behaviour is the following:</p>
+<ul>
+<li><code>close</code> returns a future named <code>Close</code>,</li>
+<li><code>Close</code> resolves immediately once all objects have returned in the pool.</li>
+</ul>
+<p>A fundamental part of the solution is the following:</p>
+<ul>
+<li><code>close</code> takes ownership of the pool (!),</li>
+<li>the pool is returned back by the future once resolved.</li>
+</ul>
+<p>This guarantees that it is impossible to reopen the pool, and to fetch new
+objects, while waiting for all objects to return back in the pool.</p>
+<p>Relying on the Rust borrow checker did help a lot to solve this delicate
+problem. Let's see an example:</p>
+<pre class="giallo z-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-18">use</span><span class="z-4"> std</span><span class="z-16">::</span><span class="z-4">thread</span><span class="z-16">::</span><span>spawn;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-7 z-i">// Create a pool.</span></span>
+<span class="giallo-l"><span class="z-18">let</span><span> pool</span><span class="z-16"> =</span><span class="z-4"> Pool</span><span class="z-16">::</span><span class="z-19">new</span><span>(</span><span class="z-13">8</span><span>,</span><span class="z-4"> T</span><span class="z-16">::</span><span>default);</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-7 z-i">// Fetch 2 objects, and send them in threads for example.</span></span>
+<span class="giallo-l"><span class="z-18">let</span><span> object_0</span><span class="z-16"> =</span><span> pool</span><span class="z-16">.</span><span class="z-19">try_get</span><span>()</span><span class="z-16">.</span><span class="z-19">unwrap</span><span>();</span></span>
+<span class="giallo-l"><span class="z-18">let</span><span> object_1</span><span class="z-16"> =</span><span> pool</span><span class="z-16">.</span><span class="z-19">try_get</span><span>()</span><span class="z-16">.</span><span class="z-19">unwrap</span><span>();</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-19">spawn</span><span>(</span><span class="z-18">move</span><span class="z-16"> ||</span><span> {</span></span>
+<span class="giallo-l"><span class="z-7 z-i">    // Do something with `object_0`.</span></span>
+<span class="giallo-l"><span class="z-18">    let</span><span> _</span><span class="z-16"> =</span><span> object_0;</span></span>
+<span class="giallo-l"><span>});</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-19">spawn</span><span>(</span><span class="z-18">move</span><span class="z-16"> ||</span><span> {</span></span>
+<span class="giallo-l"><span class="z-7 z-i">    // Do something with `object_1`.</span></span>
+<span class="giallo-l"><span class="z-18">    let</span><span> _</span><span class="z-16"> =</span><span> object_1;</span></span>
+<span class="giallo-l"><span>});</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-7 z-i">// Close the pool and wait for all objects to return.</span></span>
+<span class="giallo-l"><span class="z-7 z-i">// Once done, we get `pool` back!</span></span>
+<span class="giallo-l"><span class="z-18">let</span><span> pool</span><span class="z-16"> =</span><span> pool</span><span class="z-16">.</span><span class="z-19">close</span><span>()</span><span class="z-16">.</span><span class="z-18">await</span><span>;</span></span>
+<span class="giallo-l"><span class="z-19">assert!</span><span>(pool</span><span class="z-16">.</span><span class="z-19">is_closed</span><span>());</span></span></code></pre>
+<p>Wh…</p>
+<div class="conversation" data-character="comte">
+  <div class="conversation--character">
+    <span lang="fr">Le Comte</span>
+    <picture role="presentation">
+      <source srcset="/image/comte.avif" type="image/avif" />
+      <source srcset="/image/comte.webp" type="image/webp" />
+      <img src="/image/comte.png" loading="lazy" decoding="async" />
+    </picture>
+  </div>
+  <div class="conversation--message">
+    <p>Huh, this pattern is funny to read:</p>
+<pre class="giallo z-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-18">let</span><span> pool</span><span class="z-16"> =</span><span> pool</span><span class="z-16">.</span><span class="z-19">close</span><span>()</span><span class="z-16">.</span><span class="z-18">await</span><span>;</span></span></code></pre>
+<p>The signature of <code>Pool::close</code> is:</p>
+<pre class="giallo z-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-18">fn</span><span class="z-19"> close</span><span>(</span><span class="z-1 z-i">self</span><span>)</span><span class="z-16"> -&gt;</span><span class="z-4"> Close</span><span>&lt;</span><span class="z-4">T</span><span>,</span><span class="z-4"> B</span><span>&gt;</span></span></code></pre>
+<p><code>Close</code> is a future that outputs… <code>Pool&lt;T, B&gt;</code>, precisely our pool!</p>
+<pre class="giallo z-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-18">impl</span><span>&lt;</span><span class="z-4">T</span><span>,</span><span class="z-4"> B</span><span>&gt;</span><span class="z-4"> Future</span><span class="z-18"> for</span><span class="z-4"> Close</span><span>&lt;</span><span class="z-4">T</span><span>,</span><span class="z-4"> B</span><span>&gt; {</span></span>
+<span class="giallo-l"><span class="z-18">    type</span><span class="z-4"> Output</span><span class="z-16"> =</span><span class="z-4"> Pool</span><span>&lt;</span><span class="z-4">T</span><span>,</span><span class="z-4"> B</span><span>&gt;;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span class="z-7 z-i">    // …</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre>
+<p>Because <code>close</code> takes ownership of the pool, it's impossible for someone else to
+use it. It's a great guarantee!</p>
+  </div>
+</div>
+<p><i>Taking a deep breath</i>, you interrupted me, <em>again</em>. I was about to
+explain <code>close</code> in details, but I guess I should thank you.</p>
+<p>Once <code>close</code> has resolved, one is free to call <code>reopen</code> to, well, reopen the
+pool. That's pretty straightforward to use.</p>
+<h2 id="lock-and-wait-free">Lock- and Wait-Free<span class="toc-anchor" style="view-timeline-name: --toc-timeline-lock-and-wait-free"></span>
+<a role="presentation" class="anchor" href="#lock-and-wait-free" title="Anchor link to this header" data-pagefind-ignore>#</a>
+</h2>
+<p>Rapidly, before describing which <code>flaque</code> operation is lock-free or wait-free,
+here are some definitions to give you an intuition about what lock-free
+programming is and why we need it.</p>
+<p>To improve <em>concurrency</em> and <em>scalability</em>, we may want to eliminate or reduce
+blocking, locking or waiting in some algorithms or data structures. On one
+hand, locks are primitives simple to use, they are actually very neat! <code>Mutex</code>,
+<code>RwLock</code>, <code>Semaphore</code> and others, allow to express different semantics regarding
+critical sections of the code, i.e. how to <em>share a state</em> between different
+threads. On the other hand, problems can arise when we want to compose them, or
+when we have plenty of them:</p>
+<ul>
+<li>When at least two locks wait on each other, nothing happens and the program
+is waiting forever: this is a <em>deadlock</em>. These kind of situations are
+notoriously hard to detect or to prevent.</li>
+<li>Locks have a runtime cost. When a lock is on a hot execution path, there
+is a <em>contention</em> accompanied by a performance penalty that can reduce the
+scalability of our program.</li>
+</ul>
+<p>Listing all pros and cons of locks is not relevant for this article. The main
+idea is: it is a trade-off between <em>simplicity</em>, <em>safety</em>, and <em>scalability</em>.</p>
+<p>Informally, there are three levels of “lock-freedom”, or three kind of
+“<a rel="noopener noreferrer external" target="_blank" href="https://en.wikipedia.org/wiki/Non-blocking_algorithm">non-blocking levels</a>”:</p>
+<ul>
+<li><strong>Obstruction-free</strong> (weakest level): A thread is ensured to make progress as
+long as no other thread is doing anything. If another thread is failing, the
+current thread will continue to make progress. If two threads are sharing the
+same data structure, they may block each other though (that's a deadlock), in
+which case they <em>are</em> obstruction.</li>
+<li><strong>Lock-free</strong>: If the current thread is waiting, it's because another thread
+is making progress (for some sensible definition of progress). So the system
+in general is always making progress, but it doesn't guarantee fairness: the
+current thread can wait forever, without making progress at all. In that case,
+the current thread is experiencing starvation. <br />
+All lock-free algorithms are obstruction-free, but not vice versa.</li>
+<li><strong>Wait-free</strong> (strongest level): No thread ever waits. It guarantees there is
+no starvation, no deadlock, and a pleasant system-wide throughput. <br />
+All wait-free algorithms are lock-free, but not vice versa.</li>
+</ul>
+<p>Lock-free algorithms rely on the ability of CPU to do <em>atomic</em> operations, i.e.
+operations that cannot be “cut”. Each atomic <em>operation</em> produces a result that
+is simultaneously readable by all threads. Atomic <em>ordering</em> defines the order
+in which atomic operations are seen by which threads. See the <a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#opportunity-to-learn">Opportunity to
+Learn</a> Section to learn more.</p>
+<p><code>flaque</code> implementation is lock-free, and sometimes wait-free.</p>
+<figure>
+<table><thead><tr><th>Operation</th><th>Lock-free</th><th>Wait-free</th></tr></thead><tbody>
+<tr><td><code>Pool::try_get</code></td><td>yes</td><td>yes</td></tr>
+<tr><td><code>Pool::get</code></td><td>yes</td><td>no</td></tr>
+<tr><td><code>Object::drop</code></td><td>yes</td><td>yes</td></tr>
+<tr><td><code>Pool::close</code></td><td>yes</td><td>no</td></tr>
+<tr><td><code>Pool::reopen</code></td><td>yes</td><td>yes</td></tr>
+</tbody></table>
+<figcaption>
+<p>All operations provided by <code>flaque</code> are lock-free. Some of the operations are
+wait-free. By definition, all wait-free operations are also lock-free.</p>
+</figcaption>
+</figure>
+<ul>
+<li><code>Pool::try_get</code> is wait-free because it never blocks the pool and it never
+waits on the pool to try to acquire an object from it.</li>
+<li><code>Pool::get</code> is lock-free because it never blocks the pool to acquire an
+object from it, but <code>get</code> <em>is designed</em> to wait until an object becomes
+available.</li>
+<li><code>Object::drop</code> is wait-free because an object returns back in the pool without
+blocking it, nor waiting on another operation to complete.</li>
+<li><code>Pool::close</code> is lock-free because it never blocks and never waits on another
+operation or the pool to complete, however it <em>is designed</em> to wait on all
+objects to return in the pool to complete.</li>
+</ul>
+<h2 id="documentation">Documentation<span class="toc-anchor" style="view-timeline-name: --toc-timeline-documentation"></span>
+<a role="presentation" class="anchor" href="#documentation" title="Anchor link to this header" data-pagefind-ignore>#</a>
+</h2>
+<p>The code is abundantly documented, either with a public documentation, or
+an inlined private documentation. Thanks to the Rust ecosystem, there is
+<a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque">docs.rs/flaque</a> to find the documentation of <code>flaque</code> itself.</p>
+<h2 id="testing-approach">Testing Approach<span class="toc-anchor" style="view-timeline-name: --toc-timeline-testing-approach"></span>
+<a role="presentation" class="anchor" href="#testing-approach" title="Anchor link to this header" data-pagefind-ignore>#</a>
+</h2>
+<p><code>flaque</code> is tested with <a rel="noopener noreferrer external" target="_blank" href="https://github.com/rust-lang/miri"><code>miri</code></a> and <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/loom/">Loom</a>. Loom is an extremely
+valuable tool to test concurrent programs. In a nutshell, one writes a test or
+more tests, then executes them with <code>loom</code>, using some types from the <code>loom</code>
+crate instead of <code>core</code> or <code>std</code>, such as <code>UnsafeCell</code>, <code>Arc</code>, <code>mpsc::Sender</code>,
+<code>mpsc::Receiver</code> and so on.</p>
+<div class="conversation" data-character="procureur">
+  <div class="conversation--character">
+    <span lang="fr">Le Procureur</span>
+    <picture role="presentation">
+      <source srcset="/image/procureur.avif" type="image/avif" />
+      <source srcset="/image/procureur.webp" type="image/webp" />
+      <img src="/image/procureur.png" loading="lazy" decoding="async" />
+    </picture>
+  </div>
+  <div class="conversation--message">
+    <p>Loom is a tool for testing concurrent programs.</p>
+<p>At a high level, it runs tests many times, permuting the possible concurrent
+executions of each test according to what constitutes valid executions under
+the <a rel="noopener noreferrer external" target="_blank" href="https://en.cppreference.com/w/cpp/atomic/memory_order">C11 memory model</a>. It then uses state reduction techniques to avoid
+combinatorial explosion of the number of possible executions.</p>
+<p>Testing concurrent programs is challenging; concurrent strands of execution
+can interleave in all sorts of ways, and each such interleaving might expose a
+concurrency bug in the program. Some bugs may be so rare that they only occur
+under a very small set of possible executions, and may not surface even if you
+run the code millions or billions of times.</p>
+<p>Loom provides a way to deterministically explore the various possible execution
+permutations without relying on random executions. This allows you to write
+tests that verify that your concurrent code is correct under all executions, not
+just “most of the time”.</p>
+  </div>
+</div>
+<p>Because Loom runs the code in a deterministic way, once a bug is found, it's
+wretchedly easy to replay it. Loom is the only Rust tool I know that does this:
+it guarantees to detect very complex bugs in a concurrent program… <em>if</em> your
+tests exhibit them. A test <em>never</em> shows the absence of bugs. They are used to
+ensure we are not introducing bugs. That's very different. Writing good tests is
+a different topic I have some knowledge about<sup class="footnote-reference" id="fr-my-research-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-my-research">[6]</a></sup> but this article is
+not the place to talk about it.</p>
+<h2 id="opportunity-to-learn">Opportunity to Learn<span class="toc-anchor" style="view-timeline-name: --toc-timeline-opportunity-to-learn"></span>
+<a role="presentation" class="anchor" href="#opportunity-to-learn" title="Anchor link to this header" data-pagefind-ignore>#</a>
+</h2>
+<p>I would like to encourage everyone to be curious and to not be intimidated to
+learn new things. It is fascinating to discover new knowledge, to have a deeper
+understanding of how things work, to care to do well, to learn by yourself, to
+resolve problems by yourself. This is rewarding, and even if it's not perfect
+(spoiler: it will never be perfect), it's yours, and you will be better at what
+you do.</p>
+<p>I've collected some useful resources connected to the topic of <code>flaque</code> that I
+would like to share:</p>
+<ul>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://mara.nl/atomics/"><cite>Rust Atomics and Locks — Low-Level Concurrency in
+Practise</cite></a>, by Mara Bos. I bought the book to help her,
+but the book is also available online for free! This is the best resource
+I've found about atomics and locks. It is well-written, examples are perfectly
+illustrating the discourse.</li>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://www.youtube.com/watch?v=c1gO9aB9nbs&amp;list=PLOkMRkzDhWGX_4YWI4ZYGbwFPqKnDRudf&amp;index=13"><cite>Lock-Free Programming (or, Juggling Razor Blades)</cite>, part 1</a>
+and <a rel="noopener noreferrer external" target="_blank" title="Lock-Free Programming (or, Juggling Razor Blades), part 2" href="https://www.youtube.com/watch?v=CmxkPChOcvw&amp;list=PLOkMRkzDhWGX_4YWI4ZYGbwFPqKnDRudf&amp;index=12">part 2</a>, by Herb Sutter, at the CppConf 2014. It is a clear
+and fun talk about lock-free programming I highly recommend.</li>
+<li><a rel="noopener noreferrer external" target="_blank" href="https://www.youtube.com/watch?v=UdKqfQ3a_sY&amp;list=PLOkMRkzDhWGX_4YWI4ZYGbwFPqKnDRudf&amp;index=5"><cite>Lock-free Programming is Dead — Long Live Lock-free
+Programming!</cite></a>, by Fedor G Pikus, at C++Now 2026. It is an
+interesting talk showing that lock-free is not always the solution to
+performance problem, that locks can rival with lock-free and so on.</li>
+</ul>
+<section class="footnotes">
+<ol class="footnotes-list">
+<li id="fn-deadpool-downloads">
+<p><a rel="noopener noreferrer external" target="_blank" href="https://crates.io/crates/deadpool">The project counts 192 million of
+downloads</a> at the time of writing. <a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fr-deadpool-downloads-1">↩</a></p>
+</li>
+<li id="fn-matrix-rust-sdk#pr/5841">
+<p><cite>Replace <code>deadpool-sqlite</code> by our own
+implementation
+(<a rel="noopener noreferrer external" target="_blank" href="https://github.com/matrix-org/matrix-rust-sdk/pull/5841"><code>matrix-rust-sdk</code> PR #5841</a>)</cite>. <a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fr-matrix-rust-sdk#pr/5841-1">↩</a></p>
+</li>
+<li id="fn-deadpool#pr/461">
+<p><cite>Fix a panic when calling <code>JoinError::into_panic</code>
+(<a rel="noopener noreferrer external" target="_blank" href="https://github.com/deadpool-rs/deadpool/pull/461"><code>deadpool</code> PR #461</a>)</cite>. <a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fr-deadpool#pr/461-1">↩</a></p>
+</li>
+<li id="fn-deadpool#pr/453">
+<p><cite>Remove a double call to <code>PoolBuilder::runtime</code>
+(<a rel="noopener noreferrer external" target="_blank" href="https://github.com/deadpool-rs/deadpool/pull/453"><code>deadpool</code> PR #453</a>)</cite>. <a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fr-deadpool#pr/453-1">↩</a></p>
+</li>
+<li id="fn-matrix-rust-sdk#pr/7615">
+<p><cite>Replace <code>deadpool</code> by <code>flaque</code>
+(<a rel="noopener noreferrer external" target="_blank" href="https://github.com/matrix-org/matrix-rust-sdk/pull/7615"><code>matrix-rust-sdk</code> PR #7615</a>)</cite>. <a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fr-matrix-rust-sdk#pr/7615-1">↩</a></p>
+</li>
+<li id="fn-my-research">
+<p><a rel="noopener noreferrer external" target="_blank" href="https://dblp.org/pid/70/10366">See my research articles about Automatic Test
+Generation</a>. <a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fr-my-research-1">↩</a></p>
+</li>
+</ol>
+</section>
+
+
+    <nav class="previous-next-articles">
+      <h2>Read other articles</h2>
+
+      <p><a href="https://mnt.io/articles/speedrun-a-client-at-the-matrix-conference/" class="button text-align-start"><span aria-hidden="true">❮ </span>Speedrun a client at the Matrix Conference</a></p>
+    </nav>
+  </article>
+
+</main>
+
+<footer class="full-width content-grid">
+  <div class="footer">
+    <div>
+      <h2>Contact me</h2>
+
+      <ul>
+        <li><a href="https://matrix.to/#/@mnt_io:matrix.org" title="Say hi on Matrix">@mnt_io:matrix.org</a></li>
+        <li><a href="mailto:ivan@mnt.io" title="Good ol' email">ivan@mnt.io</a></li>
+        <li><a href="https://floss.social/@hywan" title="Say hi on Mastodon" rel="me">Mastodon</a></li>
+        <li><a href="https://github.com/Hywan" title="Say hi on Github">Github</a></li>
+        <li><a href="/cv" title="My résumé">Curriculum Vitæ</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Recommendations</h2>
+
+      <ul>
+        <li><a href="https://faultlore.com/blah/">faultlore</a></li>
+        <li><a href="https://fasterthanli.me/">fasterthanli.me</a></li>
+        <li><a href="https://blog.m-ou.se/">m-ou.se</a></li>
+        <li><a href="https://nadrieril.github.io/">nadrieril</a></li>
+        <li><a href="https://orlp.net/blog/">orlp</a></li>
+        <li><a href="https://www.sarasoueidan.com/">sarasoueidan</a></li>
+        <li><a href="https://smallcultfollowing.com/babysteps/blog/">smallcultfollowing</a></li>
+        <li><a href="https://without.boats/blog/">without.boats</a></li>
+        <li><a href="https://blog.yoshuawuyts.com/">yoshuawuyts</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h2>More</h2>
+
+      <ul>
+        <li><a href="https://mnt.io/lore/">Lore</a></li>
+        <li><a href="https://mnt.io/rss.xml">RSS</a></li>
+        <li><a href="https://mnt.io/atom.xml">Atom</a></li>
+        <li><a href="https://github.com/Hywan/mnt.io" title="Source code of this site">Source code</a></li>
+        <li><a href="https://dblp.org/pid/70/10366" title="Computer Science Bibliography">DBLP</a></li>
+      </ul>
+    </div>
+
+    <div class="copyright">
+      <p>© 2014 onwards Ivan Enderlin. CC BY-SA except where otherwise stated.</p>
+      <p>No AI was used to create the content of this site or any of my projects.</p>
+    </div>
+  </div>
+</footer>
+
+<script type="importmap">
+{
+  "imports": {
+    "search/pagefind-ui": "https://mnt.io/search/pagefind-ui.js"
+  },
+  "integrity": {
+    "https://mnt.io/search/pagefind-ui.js": "sha512-aB5x0FReDDIQFI8xoKlAU+L1h4rZsgtAKOK8He42R9RnaMQIyLMqcRuTy80QNTMiD64lLeei3aZwqDjE27r8lQ=="
+  }
+}
+</script>
+<script type="module">
+  window.addEventListener('DOMContentLoaded', (_event) => {
+    function search() {
+      let search_opener = document.getElementById('search-opener');
+      let search_modal = document.getElementById('search');
+
+      let search_initialized = false;
+
+      search_opener.addEventListener('click', async (_event) => {
+        const _pagefind = await import('search/pagefind-ui');
+
+        if (!search_initialized) {
+          new PagefindUI({
+            element: "#search > search",
+            resetStyles: false,
+            showSubResults: true,
+            showImages: false,
+            bundlePath: '/search/',
+          });
+          search_initialized = true;
+        }
+
+        search_modal.showModal();
+      });
+    }
+
+    search();
+  });
+</script>
+</body>
+</html>
