@@ -383,7 +383,7 @@ code {
   font-weight: normal;
   font-size: .85em;
   font-synthesis-style: none;
-  padding: var(--space-very-small) var(--space-small);
+  padding: var(--space-very-small) .6ch;
   border-radius: var(--border-radius);
   corner-shape: var(--corner-shape);
   background: var(--color-dark-lighter);
