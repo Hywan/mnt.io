@@ -10,10 +10,10 @@ table_of_contents = true
 pinned = true
 +++
 
-It's been a couple of months that, on my spare time, I got
-<del>obsessed</del><ins>passionate</ins> by concurrent, non-blocking data
-structures. To learn and to experiment, I picked a project I had in mind for
-a moment: A pool implementation. Today, I'm thrilled to announce I'm releasing
+Over the last couple of months, in my spare time, I have become
+<del>obsessed with</del><ins>passionate about</ins> concurrent, non-blocking data
+structures. To learn and to experiment, I picked a project I have had in mind for
+a while: A pool implementation. Today, I'm thrilled to announce I'm releasing
 [`flaque`], a fast, concurrent, lock-free, and sometimes wait-free, pool
 implementation.
 
@@ -26,12 +26,12 @@ available objects increases by one. Being as fast as possible, avoiding
 blocking, and, whenever possible, avoiding waiting, is the name of the game.
 
 This project sounded “marked out” enough to be a nice playground. <q>Simple
-project</q> was I thinking; how credulous was I. Nevertheless, to start off,
-with the hope of tempting your attention, let's talk about results.
+project</q> was I thinking; how naive I was. Nevertheless, to start off,
+with the hope of drawing you in, let's talk about results.
 
 ## Results
 
-When talking pool implementation in Rust, the elephant in the room is
+When talking pool implementations in Rust, the elephant in the room is
 [`deadpool`], perhaps the most popular library[^deadpool-downloads].
 Coincidentally, the [Matrix Rust SDK uses it][matrix-rust-sdk-uses-deadpool].
 Simultaneously, I'm sponsored by [Element] to work on the [Matrix Rust
@@ -48,30 +48,30 @@ Anyway, it's time to benchmark `flaque` vs. `deadpool`.
 
 ### Micro Benchmarks
 
-The most common case is to get an object by waiting on one to be available, then
-later drop the object to make it available in the pool again, i.e. running the
+The most common case is to get an object by waiting for one to be available, then
+later drop the object, making it available in the pool again, i.e. running the
 following code:
 
 ```rust
 let object = pool.get().await;
-// Do nothing with `object`.
+// Do something with `object`.
 drop(object);
 ```
 
 I varied the pool size, the number of readers, and the number of threads. For
 each point in this matrix, the benchmarks compute the time in milliseconds,
-and the throughput in millions of objects per second. The results fall in
+and the throughput in millions of objects per second. The results cover
 3 scenarios:
 
 1. **No contention** — a pool of size 16, with 8 readers: there are ½ readers
    per object. There is absolutely no contention in this scenario.
 2. **High contention on a small pool** — a pool of size 16, with 2048 readers:
    there are 128 readers per object. We have a contention on this pool, and the
-   pool is rather small.
+   pool is quite small.
 3. **High contention on a large pool** — a pool of size 512, with 1 million
    readers: there are 2048 readers per object. We still have contention on this
    pool, and the pool is large. It's interesting to measure how the pool
-   supports pressure depending of its size.
+   supports pressure depending on its size.
 
 Now, the big table.
 
@@ -402,15 +402,15 @@ important bits are the _Change in time_ and _Change in throughput_ columns.
 
 <figcaption>
 
-For benchmarks that put pressure on the database (here, SQLite), changes are
-ranging from -30% to -60%. For benchmarks that involve more “Rust code”, i.e.
+For benchmarks that put pressure on the database (here, SQLite), changes
+range from -30% to -60%. For benchmarks that involve more “Rust code”, i.e.
 where the database relatively represents a smaller portion of the code being
-analysed, changes are ranging from -7% to -16%.
+analysed, changes range from -7% to -16%.
 
-The _RoomList_ benchmark is close to real edge cases. Noticing a -7% difference
-is quite huge. The _Event Cache: thread read receipts, first sync_ benchmark
-mimics a real use case many users are experiencing. Noticing a -36% to -69%
-difference was unexpected and very welcomed. They represent real changes for
+The _RoomList_ benchmark is close to real edge cases. Finding a -7% difference
+is huge. The _Event Cache: thread read receipts, first sync_ benchmark
+mimics a real use case that many users experience. Finding a -36% to -69%
+difference was unexpected and very welcome. They represent real changes for
 real applications.
 
 </figcaption>
@@ -439,11 +439,11 @@ There we are, ready to have fun!
 ## Presentation
 
 `flaque` is a pool implementation. The pool has a fixed size —derived from
-a _desired_ size— that is, internally, a power of 2 with a minimum of 8
+a _desired_ size—. The fixed size is a power of 2 with a minimum of 8
 (<math><msup><mn>2</mn><mn>3</mn></msup></math>). The pool also creates objects
 lazily, on-demand, with an _object builder_. It can either be synchronous or
 asynchronous, and either fallible (i.e. it can return a `Result`) or infallible.
-It is reflected with the constructor of [`Pool`][`flaque::Pool`]:
+This is reflected in the constructor of [`Pool`][`flaque::Pool`]:
 
 - [`new(desired_size: usize, builder: B)`][`flaque::Pool::new`] where [`B:
   SyncBuilder<T>`][`flaque::SyncBuilder`] builds a pool with a synchronous
@@ -500,28 +500,28 @@ the whole method signature.
 `try_get`, it also errors if the pool is closed (before or after the method has
 been called), or if the builder fails to build an object.
 
-An object is wrapped in an [`Object`][`flaque::Object`] type. It can either
+When an object is returned, it is wrapped in an [`Object`][`flaque::Object`] type. It will either
 be freshly built from the builder, or “recycled”, i.e. an object that has
-previously been acquired. An object conserves its state.
+previously been acquired. Objects preserve their state across different fetches, even when recycled.
 
-It is important to note that an object **owns** the real value `T`. `Object`
+It is important to note that `Object` **owns** the real value `T`. `Object`
 [`deref`][`Deref::deref`]s and [`deref_mut`][`DerefMut::deref_mut`]s to `T`.
 `Object` doesn't hold a reference to the real value: it owns it.
 
-When an object is dropped, it returns immediately inside the pool. I would like
-to insist on this details: _immediately_. It is synchronous, and it is
-immediately available to be fetched with `try_get`, pending `Get` or a new
+When an `Object` is dropped, it is immediately returned to the pool. I want
+to emphasise this detail: _immediately_. The process is synchronous, and the object is
+immediately available to be fetched with `try_get`, a pending `Get` or a new
 `Get`.
 
 ### Closing and Reopening
 
-Another important feature that kept my brain busy for a moment was _closing the
+Another important feature that kept my brain busy for a while was _closing the
 pool_. Once the pool is closed, it can be _reopened_. Thus, we have two methods:
 `close` and `reopen`. Accurately implementing them in a non-blocking way was
-quite a challenge. The behaviour is the following:
+quite a challenge. They behave like this:
 
 - `close` returns a future named `Close`,
-- `Close` resolves immediately once all objects have returned in the pool.
+- `Close` resolves immediately once all objects have been returned in the pool.
 
 A fundamental part of the solution is the following:
 
@@ -529,9 +529,9 @@ A fundamental part of the solution is the following:
 - the pool is returned back by the future once resolved.
 
 This guarantees that it is impossible to reopen the pool, and to fetch new
-objects, while waiting for all objects to return back in the pool.
+objects, while waiting for all objects to be returned to the pool.
 
-Relying on the Rust borrow checker did help a lot to solve this delicate
+Relying on the Rust borrow checker helped a lot to solve this delicate
 problem. Let's see an example:
 
 ```rust
@@ -604,48 +604,48 @@ here are some definitions to give you an intuition about what lock-free
 programming is and why we need it.
 
 To improve _concurrency_ and _scalability_, we may want to eliminate or reduce
-blocking, locking or waiting in some algorithms or data structures. On one
-hand, locks are primitives simple to use, they are actually very neat! `Mutex`,
-`RwLock`, `Semaphore` and others, allow to express different semantics regarding
+blocking, locking or waiting in some algorithms or data structures. On the one
+hand, locks are simple primitives to use: they are actually very neat! `Mutex`,
+`RwLock`, `Semaphore` and others, allow expressing different semantics about
 critical sections of the code, i.e. how to _share a state_ between different
 threads. On the other hand, problems can arise when we want to compose them, or
-when we have plenty of them:
+when we have many of them:
 
 - When at least two locks wait on each other, nothing happens and the program
-  is waiting forever: this is a _deadlock_. These kind of situations are
+  waits forever: this is a _deadlock_. These kinds of situation are
   notoriously hard to detect or to prevent.
 - Locks have a runtime cost. When a lock is on a hot execution path, there
   is a _contention_ accompanied by a performance penalty that can reduce the
   scalability of our program.
 
-Listing all pros and cons of locks is not relevant for this article. The main
+Listing all the pros and cons of locks is not relevant for this article. The main
 idea is: it is a trade-off between _simplicity_, _safety_, and _scalability_.
 
-Informally, there are three levels of “lock-freedom”, or three kind of
+Informally, there are three levels of “lock-freedom”, or three kinds of
 “[non-blocking levels][non-blocking]”:
 
-- **Obstruction-free** (weakest level): A thread is ensured to make progress as
+- **Obstruction-free** (weakest level): A thread is guaranteed to make progress as
   long as no other thread is doing anything. If another thread is failing, the
-  current thread will continue to make progress. If two threads are sharing the
-  same data structure, they may block each other though (that's a deadlock), in
-  which case they _are_ obstruction.
+  current thread will continue to make progress. However, if two threads are sharing the
+  same data structure, they may block each other (this is a deadlock). In
+  this case they _are_ obstructed.
 - **Lock-free**: If the current thread is waiting, it's because another thread
   is making progress (for some sensible definition of progress). So the system
-  in general is always making progress, but it doesn't guarantee fairness: the
-  current thread can wait forever, without making progress at all. In that case,
+  in general is always making progress. But this doesn't guarantee fairness: the
+  current thread could wait forever, without making progress at all. In that case,
   the current thread is experiencing starvation. \
   All lock-free algorithms are obstruction-free, but not vice versa.
 - **Wait-free** (strongest level): No thread ever waits. It guarantees there is
   no starvation, no deadlock, and a pleasant system-wide throughput. \
   All wait-free algorithms are lock-free, but not vice versa.
 
-Lock-free algorithms rely on the ability of CPU to do _atomic_ operations, i.e.
+Lock-free algorithms rely on the ability of the CPU to do _atomic_ operations, i.e.
 operations that cannot be “cut”. Each atomic _operation_ produces a result that
 is simultaneously readable by all threads. Atomic _ordering_ defines the order
 in which atomic operations are seen by which threads. See the [Opportunity to
 Learn](#opportunity-to-learn) Section to learn more.
 
-`flaque` implementation is lock-free, and sometimes wait-free.
+The `flaque` implementation is lock-free, and sometimes wait-free.
 
 <figure>
 
@@ -671,25 +671,25 @@ wait-free. By definition, all wait-free operations are also lock-free.
 - `Pool::get` is lock-free because it never blocks the pool to acquire an
   object from it, but `get` _is designed_ to wait until an object becomes
   available.
-- `Object::drop` is wait-free because an object returns back in the pool without
-  blocking it, nor waiting on another operation to complete.
+- `Object::drop` is wait-free because an object returns back to the pool without
+  blocking it or waiting on another operation to complete.
 - `Pool::close` is lock-free because it never blocks and never waits on another
-  operation or the pool to complete, however it _is designed_ to wait on all
-  objects to return in the pool to complete.
+  operation or the pool to complete. However, it _is designed_ to wait on all
+  objects to be returned to the pool before completing.
 
 ## Documentation
 
-The code is abundantly documented, either with a public documentation, or
-an inlined private documentation. Thanks to the Rust ecosystem, there is
+The code is abundantly documented, either with public documentation, or
+inlined private documentation. Thanks to the Rust ecosystem, there is
 [docs.rs/flaque][docs.rs#flaque] to find the documentation of `flaque` itself.
 
 ## Testing Approach
 
 `flaque` is tested with [`miri`] and [Loom][`loom`]. Loom is an extremely
-valuable tool to test concurrent programs. In a nutshell, one writes a test or
-more tests, then executes them with `loom`, using some types from the `loom`
+valuable tool for testing concurrent programs. In a nutshell, you write one or more tests,
+then execute them with `loom`, using some types from the `loom`
 crate instead of `core` or `std`, such as `UnsafeCell`, `Arc`, `mpsc::Sender`,
-`mpsc::Receiver` and so on.
+`mpsc::Receiver` and so on. Loom finds bugs for you automatically.
 
 {% <procureur> %}
 
@@ -700,7 +700,7 @@ executions of each test according to what constitutes valid executions under
 the [C11 memory model]. It then uses state reduction techniques to avoid
 combinatorial explosion of the number of possible executions.
 
-Testing concurrent programs is challenging; concurrent strands of execution
+Testing concurrent programs is challenging: concurrent strands of execution
 can interleave in all sorts of ways, and each such interleaving might expose a
 concurrency bug in the program. Some bugs may be so rare that they only occur
 under a very small set of possible executions, and may not surface even if you
@@ -716,18 +716,18 @@ just “most of the time”.
 {% </procureur> %}
 
 Because Loom runs the code in a deterministic way, once a bug is found, it's
-wretchedly easy to replay it. Loom is the only Rust tool I know that does this:
+ridiculously easy to replay it. Loom is the only Rust tool I know that does this:
 it guarantees to detect very complex bugs in a concurrent program… _if_ your
-tests exhibit them. A test _never_ shows the absence of bugs. They are used to
+tests exhibit them. Tests can _never_ shows the absence of bugs: they are used to
 ensure we are not introducing bugs. That's very different. Writing good tests is
 a different topic I have some knowledge about[^my-research] but this article is
 not the place to talk about it.
 
 ## Opportunity to Learn
 
-I would like to encourage everyone to be curious and to not be intimidated to
-learn new things. It is fascinating to discover new knowledge, to have a deeper
-understanding of how things work, to care to do well, to learn by yourself, to
+I would like to encourage everyone to be curious and not to be intimidated by
+learning new things. It is fascinating to discover new knowledge, to have a deeper
+understanding of how things work, to take care and do things well, to learn by yourself, to
 resolve problems by yourself. This is rewarding, and even if it's not perfect
 (spoiler: it will never be perfect), it's yours, and you will be better at what
 you do.
@@ -738,15 +738,15 @@ would like to share:
 - [<cite>Rust Atomics and Locks — Low-Level Concurrency in
   Practise</cite>][mara-atomics], by Mara Bos. I bought the book to help her,
   but the book is also available online for free! This is the best resource
-  I've found about atomics and locks. It is well-written, examples are perfectly
-  illustrating the discourse.
+  I've found about atomics and locks. It is well-written and the examples perfectly
+  illustrate the discourse.
 - [<cite>Lock-Free Programming (or, Juggling Razor Blades)</cite>, part 1][sutter-part1]
-  and [part 2][sutter-part2], by Herb Sutter, at the CppConf 2014. It is a clear
-  and fun talk about lock-free programming I highly recommend.
+  and [part 2][sutter-part2], by Herb Sutter, at the CppConf 2014. This is a clear
+  and fun talk about lock-free programming that I highly recommend.
 - [<cite>Lock-free Programming is Dead — Long Live Lock-free
-  Programming!</cite>][pikus], by Fedor G Pikus, at C++Now 2026. It is an
+  Programming!</cite>][pikus], by Fedor G Pikus, at C++Now 2026. This is an
   interesting talk showing that lock-free is not always the solution to
-  performance problem, that locks can rival with lock-free and so on.
+  performance problems, and that locking code can sometimes rival lock-free code, and more.
 
 [`flaque`]: https://codeberg.org/hywan/flaque
 [crates.io#flaque]: https://crates.io/crates/flaque
@@ -776,7 +776,7 @@ would like to share:
 [sutter-part2]: https://www.youtube.com/watch?v=CmxkPChOcvw&list=PLOkMRkzDhWGX_4YWI4ZYGbwFPqKnDRudf&index=12 "Lock-Free Programming (or, Juggling Razor Blades), part 2"
 [pikus]: https://www.youtube.com/watch?v=UdKqfQ3a_sY&list=PLOkMRkzDhWGX_4YWI4ZYGbwFPqKnDRudf&index=5
 
-[^deadpool-downloads]: [The project counts 192 million of
+[^deadpool-downloads]: [The project has 192 million
     downloads](https://crates.io/crates/deadpool) at the time of writing.
 [^matrix-rust-sdk#pr/5841]: <cite>Replace `deadpool-sqlite` by our own
     implementation
