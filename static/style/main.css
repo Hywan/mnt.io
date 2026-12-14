@@ -25,10 +25,11 @@ input, button, textarea, select {
   }
 }
 
-  button {
-     color: var(--color-dark);
-     background: var(--color-accent);
-  }
+button {
+   color: var(--color-dark);
+   text-wrap: balance;
+   background: var(--color-accent);
+}
 
 p, h1, h2, h3, h4, h5, h6 {
   overflow-wrap: break-word;
@@ -97,6 +98,12 @@ p, h1, h2, h3, h4, h5, h6 {
   --border-color: var(--color-dark-lighter);
   --border-color-lighter: var(--color-light-darker);
   --border-radius: var(--space-small);
+  --corner-shape: round;
+
+  @supports (corner-shape: squircle) {
+    --border-radius: var(--space-large);
+    --corner-shape: squircle;
+  }
 
   /* Thanks https://modernfontstacks.com/! */
   --font-text: 'Iowan Old Style', 'Palatino Linotype', 'URW Palladio L', P052, serif;
@@ -377,7 +384,9 @@ code {
   font-weight: normal;
   font-size: .85em;
   font-synthesis-style: none;
-  padding: var(--space-very-small);
+  padding: var(--space-very-small) .6ch;
+  border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
   background: var(--color-dark-lighter);
 }
 
@@ -392,7 +401,7 @@ pre {
   background: var(--color-dark-blue);
   border: var(--border-size) var(--border-color) solid;
   border-radius: var(--border-radius);
-
+  corner-shape: var(--corner-shape);
 
   --_text: 'Code';
 
@@ -401,6 +410,7 @@ pre {
     overflow-x: auto;
     margin: calc(var(--space-very-large) - var(--border-size)) var(--_gutter-inline) var(--space-small) var(--_gutter-inline);
     padding-inline: 0;
+    border-radius: 0;
     background: transparent;
 
     mask: linear-gradient(
@@ -443,6 +453,7 @@ pre {
     font-size: .7em;
     background: var(--border-color);
     border-radius: 0 0 var(--border-radius) 0;
+    corner-shape: var(--corner-shape);
   }
 }
 
@@ -463,6 +474,7 @@ figure {
     padding: var(--_block-space) var(--_inline-space);
     background: var(--color-white);
     border-radius: var(--border-radius);
+    corner-shape: var(--corner-shape);
 
     code {
       background: none;
@@ -560,9 +572,15 @@ table {
   border-spacing: 0;
   border: var(--border-size) var(--border-color) solid;
   border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
+
+  th {
+    text-align: center;
+    font-weight: bold;
+  }
 
   th, td {
-    padding: var(--space-very-small) var(--space-small);
+    padding: var(--space-very-small) var(--space);
     border: var(--border-size) var(--border-color) solid;
     border-style: solid solid none none;
   }
@@ -577,6 +595,10 @@ table {
         border-block-start-style: none;
       }
     }
+  }
+
+  &.cell-numeric td, td.cell-numeric {
+    text-align: end;
   }
 }
 
@@ -603,6 +625,7 @@ details {
   padding: var(--_padding);
   border: var(--border-size) var(--border-color) solid;
   border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
 
   summary {
     cursor: pointer;
@@ -635,6 +658,7 @@ details {
 ins {
   padding-inline: var(--space-small);
   border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
   text-decoration: none;
   background: var(--color-dark-green);
 }
@@ -643,6 +667,7 @@ del {
   text-decoration: line-through 1px;
   padding-inline: var(--space-small);
   border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
   background: var(--color-dark-red);
 }
 
@@ -658,7 +683,8 @@ del + ins {
 
 mark {
   border: var(--border-size-larger) oklch(73.3% .194 75) solid;
-  border-radius: 5px;
+  border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
   background: oklch(90% .177 75);
   padding-inline: var(--space-very-small);
 }
@@ -953,6 +979,7 @@ article {
           inline-size: var(--_bar-width);
           bottom: 0;
           border-radius: var(--border-radius);
+          corner-shape: var(--corner-shape);
           background: var(--color-dark-lighter);
         }
 
@@ -980,7 +1007,7 @@ article {
               bottom: calc(anchor(--self bottom) - var(--_offset));
               translate: 0 calc(-1 * var(--_offset));
 
-              border-radius: var(--border-radius);
+              border-radius: 1rem;
               background: linear-gradient(
                 var(--color-light) calc(var(--toc-progress) * (100% + 5px)),
                 transparent calc(var(--toc-progress) * (100% + 5px))
@@ -1028,8 +1055,10 @@ article {
 .button {
   color: var(--color-dark);
   font-family: var(--font-chrome);
+  text-wrap: balance;
   padding: var(--space-small) var(--space);
   border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
   background: var(--color-accent);
 
   a&:hover, a&:focus {
@@ -1130,6 +1159,7 @@ article {
   padding: var(--space);
   border: var(--border-size) var(--border-color) solid;
   border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
 
   :has(+ &) {
     margin-block-end: var(--space);
@@ -1156,7 +1186,8 @@ article {
   font-family: var(--font-chrome);
   padding: var(--space-very-very-small) var(--space-small);
   vertical-align: text-top;
-  border-radius: var(--space-very-small);
+  border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
   background: var(--color-accent2);
 }
 
@@ -1172,6 +1203,7 @@ article {
   min-block-size: 0;
   padding: var(--_space);
   border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
   background: var(--color-accent-darker);
 
   > .conversation--character {
@@ -1221,8 +1253,12 @@ article {
 .text-align-start { text-align: start }
 .text-align-end { text-align: end }
 
-.footnote-reference a {
+.footnote-reference {
   margin-inline: var(--space-very-very-small);
+
+  &:has(~ &) {
+    margin-inline-end: 0;
+  }
 }
 
 .icon {

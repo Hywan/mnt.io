@@ -23,7 +23,8 @@
   font-family: var(--font-chrome);
   padding: 0;
   border: var(--_border-size) var(--color-accent) solid;
-  border-radius: var(--space-small);
+  border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
   background: var(--color-canvas);
   overflow: hidden;
 
