@@ -271,6 +271,9 @@ At worse, it is only 1.4 times faster.
 I was extremely surprised and happy by these results! When improving
 performance, winning 1% is already huge, but 200%… is… unhoped-for!
 
+Well. **`flaque` is faster than `deadpool` by a comfortable and significant
+margin**.
+
 ## Installation
 
 `flaque` is a regular normal Rust crate (a library), available on
@@ -283,6 +286,8 @@ $ cargo add flaque
       Adding flaque v0.3.3 to dependencies
     Updating crates.io index
 ```
+
+Notice that `flaque` has no dependency. Not a hard rule but always welcome.
 
 There we are, ready to have fun!
 
