@@ -238,14 +238,11 @@ with the hope of drawing you in, let's talk about results.</p>
 <p>When talking pool implementations in Rust, the elephant in the room is
 <a rel="noopener noreferrer external" target="_blank" href="https://github.com/deadpool-rs/deadpool/"><code>deadpool</code></a>, perhaps the most popular library<sup class="footnote-reference" id="fr-deadpool-downloads-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-deadpool-downloads">[1]</a></sup>.
 Coincidentally, the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/matrix-org/matrix-rust-sdk/blob/b93751e93da6949a6a8ef8ff0b2c1c8faacaf677/crates/matrix-sdk-sqlite/Cargo.toml#L35-L36">Matrix Rust SDK uses it</a>.
-Simultaneously, I'm sponsored by <a rel="noopener noreferrer external" target="_blank" href="https://element.io">Element</a> to work on the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/matrix-org/matrix-rust-sdk">Matrix Rust
-SDK</a>. Not only I can write benchmarks for <code>flaque</code>
-itself, but we can test it on real applications with millions of users (from
-<a rel="noopener noreferrer external" target="_blank" href="https://element.io/en/app">Element X</a>, <a rel="noopener noreferrer external" target="_blank" href="https://en.wikipedia.org/wiki/Fractal_(software)">Fractal</a> and others) on various devices!</p>
-<p>In the past, we tried to address some <code>deadpool</code>'s performance
-issues<sup class="footnote-reference" id="fr-matrix-rust-sdk#pr/5841-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-matrix-rust-sdk#pr/5841">[2]</a></sup> or bugs<sup class="footnote-reference" id="fr-deadpool#pr/461-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-deadpool#pr/461">[3]</a></sup><sup class="footnote-reference" id="fr-deadpool#pr/453-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-deadpool#pr/453">[4]</a></sup>,
-but we knew other problems were still present, which was one of the motivations
-for me to work on <code>flaque</code>.</p>
+Simultaneously, I'm sponsored by <a rel="noopener noreferrer external" target="_blank" href="https://element.io">Element</a> to work on the <a rel="noopener noreferrer external" target="_blank" href="https://github.com/matrix-org/matrix-rust-sdk">Matrix
+Rust SDK</a>. In the past, we tried to address
+some <code>deadpool</code>'s performance issues<sup class="footnote-reference" id="fr-matrix-rust-sdk#pr/5841-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-matrix-rust-sdk#pr/5841">[2]</a></sup> or
+bugs<sup class="footnote-reference" id="fr-deadpool#pr/461-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-deadpool#pr/461">[3]</a></sup><sup class="footnote-reference" id="fr-deadpool#pr/453-1"><a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#fn-deadpool#pr/453">[4]</a></sup>, but we knew other problems were still
+present, which was one of the motivations for me to work on <code>flaque</code>.</p>
 <p>Anyway, it's time to benchmark <code>flaque</code> vs. <code>deadpool</code>.</p>
 <p>The most common case is to get an object by waiting for one to be available,
 then later drop the object, making it available in the pool again, i.e. running
