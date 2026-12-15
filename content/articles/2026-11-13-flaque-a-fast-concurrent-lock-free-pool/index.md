@@ -34,15 +34,11 @@ with the hope of drawing you in, let's talk about results.
 When talking pool implementations in Rust, the elephant in the room is
 [`deadpool`], perhaps the most popular library[^deadpool-downloads].
 Coincidentally, the [Matrix Rust SDK uses it][matrix-rust-sdk-uses-deadpool].
-Simultaneously, I'm sponsored by [Element] to work on the [Matrix Rust
-SDK][`matrix-rust-sdk`]. Not only I can write benchmarks for `flaque`
-itself, but we can test it on real applications with millions of users (from
-[Element X], [Fractal] and others) on various devices!
-
-In the past, we tried to address some `deadpool`'s performance
-issues[^matrix-rust-sdk#pr/5841] or bugs[^deadpool#pr/461][^deadpool#pr/453],
-but we knew other problems were still present, which was one of the motivations
-for me to work on `flaque`.
+Simultaneously, I'm sponsored by [Element] to work on the [Matrix
+Rust SDK][`matrix-rust-sdk`]. In the past, we tried to address
+some `deadpool`'s performance issues[^matrix-rust-sdk#pr/5841] or
+bugs[^deadpool#pr/461][^deadpool#pr/453], but we knew other problems were still
+present, which was one of the motivations for me to work on `flaque`.
 
 Anyway, it's time to benchmark `flaque` vs. `deadpool`.
 
