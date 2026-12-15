@@ -1055,6 +1055,12 @@ article {
   }
 }
 
+button, input {
+  font-family: var(--font-chrome);
+  border-radius: var(--border-radius);
+  corner-shape: var(--corner-shape);
+}
+
 .button {
   color: var(--color-dark);
   font-family: var(--font-chrome);
