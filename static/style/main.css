@@ -792,10 +792,16 @@ main {
 }
 
 #menu {
+  --_fg-color: var(--color-white);
+  --_bg-color: var(--color-accent2);
+
+  --_current-fg-color: var(--_fg-color);
+  --_current-bg-color: var(--_bg-color);
+
   color-scheme: only dark;
-  color: var(--color-white);
+  color: var(--_current-fg-color);
   font-family: var(--font-chrome);
-  background: var(--color-accent2);
+  background: var(--_current-bg-color);
 
   > menu {
     display: grid;
@@ -808,32 +814,26 @@ main {
   > menu > li {
     text-align: center;
 
-    &::before {
-      display: none;
-    }
-  }
+    > * {
+      color: var(--_current-fg-color);
+      background: var(--_current-bg-color);
+      padding: var(--space-very-small) var(--space-small) !important;
+      border: 0;
+      border-radius: var(--border-radius);
+      corner-shape: var(--corner-shape);
+      text-decoration: none;
 
-  a {
-    color: inherit;
-    text-decoration: none;
-
-    &:hover, &:focus {
-      text-decoration-color: currentcolor;
+      &:hover, &:focus {
+        outline: 0;
+        --_current-fg-color: var(--_bg-color);
+        --_current-bg-color: var(--_fg-color);
+      }
     }
   }
 
   button {
     appearance: none;
     cursor: pointer;
-    color: inherit;
-    border: 0;
-    padding: 0 !important;
-    background: none;
-
-    &:hover, &:focus {
-      outline: 0;
-      text-decoration-color: currentcolor;
-    }
   }
 }
 
@@ -1316,6 +1316,7 @@ article {
     position: absolute;
     top: -.5rem;
     right: 0;
+    color: var(--_fg-color, currentColor);
     transform: translateX(calc(100% + .1rem));
   }
 }
