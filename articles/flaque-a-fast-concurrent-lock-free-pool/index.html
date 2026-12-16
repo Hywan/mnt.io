@@ -482,15 +482,15 @@ from a <em>desired</em> size—. The fixed size is a power of 2 with a minimum 
 (<math><msup><mn>2</mn><mn>3</mn></msup></math>). The pool also creates objects
 lazily, on-demand, with an <em>object builder</em>. It can either be synchronous or
 asynchronous, and either fallible (i.e. it can return a <code>Result</code>) or infallible.
-This is reflected in the constructor of <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html"><code>Pool</code></a>:</p>
+This is reflected in the constructor of <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html"><code>Pool</code></a>:</p>
 <ul>
-<li><a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.new"><code>new(desired_size: usize, builder: B)</code></a> where <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/trait.SyncBuilder.html"><code>B: SyncBuilder&lt;T&gt;</code></a> builds a pool with a synchronous
+<li><a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html#method.new"><code>new(desired_size: usize, builder: B)</code></a> where <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.3/flaque/trait.SyncBuilder.html"><code>B: SyncBuilder&lt;T&gt;</code></a> builds a pool with a synchronous
 object builder,</li>
-<li><a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.new_with_async_builder"><code>new_with_async_builder(desired_size: usize, builder B)</code></a> where <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/trait.AsyncBuilder.html"><code>B: AsyncBuilder&lt;T&gt;</code></a> builds a pool with an asynchronous
+<li><a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html#method.new_with_async_builder"><code>new_with_async_builder(desired_size: usize, builder B)</code></a> where <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.3/flaque/trait.AsyncBuilder.html"><code>B: AsyncBuilder&lt;T&gt;</code></a> builds a pool with an asynchronous
 object builder.</li>
 </ul>
 <p>To know the final size computed by the pool, one can use the
-<a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.size"><code>size</code></a> method.</p>
+<a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html#method.size"><code>size</code></a> method.</p>
 <p>Here is how it looks:</p>
 <pre class="giallo z-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-18">use</span><span class="z-4"> flaque</span><span class="z-16">::</span><span class="z-4">Pool</span><span>;</span></span>
 <span class="giallo-l"></span>
@@ -508,8 +508,8 @@ object builder.</li>
 <span class="giallo-l"><span class="z-7 z-i">// Let&#39;s create the pool: capacity of 8, and the synchronous infallible</span></span>
 <span class="giallo-l"><span class="z-7 z-i">// builder for the `T`s.</span></span>
 <span class="giallo-l"><span class="z-18">let</span><span> pool</span><span class="z-16"> =</span><span class="z-4"> Pool</span><span class="z-16">::</span><span class="z-19">new</span><span>(</span><span class="z-13">8</span><span>,</span><span class="z-4"> T</span><span class="z-16">::</span><span>default);</span></span></code></pre>
-<p>Then comes the classical operations: <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.try_get"><code>try_get</code></a> and
-<a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.get"><code>get</code></a>!</p>
+<p>Then comes the classical operations: <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html#method.try_get"><code>try_get</code></a> and
+<a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html#method.get"><code>get</code></a>!</p>
 <pre class="giallo z-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-7 z-i">// Let&#39;s try to get an object from the pool.</span></span>
 <span class="giallo-l"><span class="z-18">let</span><span class="z-4"> Ok</span><span>(object_0)</span><span class="z-16"> =</span><span> pool</span><span class="z-16">.</span><span class="z-19">try_get</span><span>()</span><span class="z-18"> else</span><span> {</span><span class="z-7 z-i"> /* … */</span><span> };</span></span>
 <span class="giallo-l"></span>
@@ -525,7 +525,7 @@ the whole method signature.</p>
 <code>Ok(object)</code> as soon as an object is available, <code>Err(_)</code> otherwise. Similarly to
 <code>try_get</code>, it also errors if the pool is closed (before or after the method has
 been called), or if the builder fails to build an object.</p>
-<p>When an object is returned, it is wrapped in an <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.2/flaque/struct.Object.html"><code>Object</code></a>
+<p>When an object is returned, it is wrapped in an <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/flaque/0.3.3/flaque/struct.Object.html"><code>Object</code></a>
 type. It will either be freshly built from the builder, or “recycled”, i.e. an
 object that has previously been acquired. Objects preserve their state across
 different fetches, even when recycled.</p>
@@ -646,9 +646,9 @@ The main idea is: it is a trade-off between <em>simplicity</em>, <em>safety</em>
 <ul>
 <li><strong>Obstruction-free</strong> (weakest level): A thread is guaranteed to make progress
 as long as no other thread is doing anything. If another thread is failing,
-the current thread will continue to make progress. However, if two threads
-are sharing the same data structure, they may block each other (this is a
-deadlock). In this case they <em>are</em> obstructed.</li>
+the current thread will continue to make progress. However, if two threads are
+sharing the same data structure, they may block each other. In this case they
+<em>are</em> obstructed.</li>
 <li><strong>Lock-free</strong>: If the current thread is waiting, it's because another thread
 is making progress (for some sensible definition of progress). So the system
 in general is always making progress. But this doesn't guarantee fairness:
@@ -664,7 +664,7 @@ i.e. operations that cannot be “cut”. Each atomic <em>operation</em> produce
 that is simultaneously readable by all threads. Atomic <em>ordering</em> defines the
 order in which atomic operations are seen by which threads. See the <a href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/#opportunity-to-learn">Opportunity
 to Learn</a> Section to learn more.</p>
-<p>The <code>flaque</code> implementation is lock-free, and sometimes wait-free.</p>
+<p>The <code>flaque</code> implementation is lock-free, and often wait-free.</p>
 <figure>
 <table><thead><tr><th>Operation</th><th>Lock-free</th><th>Wait-free</th></tr></thead><tbody>
 <tr><td><code>Pool::try_get</code></td><td>yes</td><td>yes</td></tr>
