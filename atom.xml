@@ -5,6 +5,14 @@
   <link rel="alternate" type="text/html" href="https://mnt.io"/>
   <updated>2026-12-16T00:00:00+00:00</updated>
   <id>https://mnt.io/atom.xml</id><entry xml:lang="en">
+    <title>`flaque`, a fast, concurrent, lock-free, and wait-free, pool implementation</title>
+    <published>2026-12-16T00:00:00+00:00</published>
+    <updated>2026-12-16T00:00:00+00:00</updated>
+    <author><name>Ivan Enderlin</name></author>
+    <link rel="alternate" type="text/html" href="https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/"/>
+    <id>https://mnt.io/articles/flaque-a-fast-concurrent-lock-free-pool/</id>
+    <summary type="html">I present &lt;code&gt;flaque&lt;/code&gt;, a pool implementation I&apos;m developing that is fast, lock-free and wait-free. I compare it with &lt;code&gt;deadpool&lt;/code&gt;, the most popular pool implementation in Rust: &lt;code&gt;flaque&lt;/code&gt; is on average 1.7 times faster!</summary>
+  </entry><entry xml:lang="en">
     <title>Speedrun a client at the Matrix Conference</title>
     <published>2026-11-05T00:00:00+00:00</published>
     <updated>2026-11-05T00:00:00+00:00</updated>
