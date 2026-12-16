@@ -484,9 +484,9 @@ Informally, there are three levels of “lock-freedom”, or three kinds of
 
 - **Obstruction-free** (weakest level): A thread is guaranteed to make progress
   as long as no other thread is doing anything. If another thread is failing,
-  the current thread will continue to make progress. However, if two threads
-  are sharing the same data structure, they may block each other (this is a
-  deadlock). In this case they _are_ obstructed.
+  the current thread will continue to make progress. However, if two threads are
+  sharing the same data structure, they may block each other. In this case they
+  _are_ obstructed.
 - **Lock-free**: If the current thread is waiting, it's because another thread
   is making progress (for some sensible definition of progress). So the system
   in general is always making progress. But this doesn't guarantee fairness:
@@ -503,7 +503,7 @@ that is simultaneously readable by all threads. Atomic _ordering_ defines the
 order in which atomic operations are seen by which threads. See the [Opportunity
 to Learn](#opportunity-to-learn) Section to learn more.
 
-The `flaque` implementation is lock-free, and sometimes wait-free.
+The `flaque` implementation is lock-free, and often wait-free.
 
 <figure>
 
@@ -614,17 +614,15 @@ would like to share:
 [`matrix-rust-sdk`]: https://github.com/matrix-org/matrix-rust-sdk
 [matrix-rust-sdk-uses-deadpool]: https://github.com/matrix-org/matrix-rust-sdk/blob/b93751e93da6949a6a8ef8ff0b2c1c8faacaf677/crates/matrix-sdk-sqlite/Cargo.toml#L35-L36
 [Element]: https://element.io
-[Element X]: https://element.io/en/app
-[Fractal]: https://en.wikipedia.org/wiki/Fractal_(software)
-[`flaque::Pool`]: https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html
-[`flaque::Pool::new`]: https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.new
-[`flaque::Pool::new_with_async_builder`]: https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.new_with_async_builder
-[`flaque::SyncBuilder`]: https://docs.rs/flaque/0.3.2/flaque/trait.SyncBuilder.html
-[`flaque::AsyncBuilder`]: https://docs.rs/flaque/0.3.2/flaque/trait.AsyncBuilder.html
-[`flaque::Pool::size`]: https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.size
-[`flaque::Pool::try_get`]: https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.try_get
-[`flaque::Pool::get`]: https://docs.rs/flaque/0.3.2/flaque/struct.Pool.html#method.get
-[`flaque::Object`]: https://docs.rs/flaque/0.3.2/flaque/struct.Object.html
+[`flaque::Pool`]: https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html
+[`flaque::Pool::new`]: https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html#method.new
+[`flaque::Pool::new_with_async_builder`]: https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html#method.new_with_async_builder
+[`flaque::SyncBuilder`]: https://docs.rs/flaque/0.3.3/flaque/trait.SyncBuilder.html
+[`flaque::AsyncBuilder`]: https://docs.rs/flaque/0.3.3/flaque/trait.AsyncBuilder.html
+[`flaque::Pool::size`]: https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html#method.size
+[`flaque::Pool::try_get`]: https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html#method.try_get
+[`flaque::Pool::get`]: https://docs.rs/flaque/0.3.3/flaque/struct.Pool.html#method.get
+[`flaque::Object`]: https://docs.rs/flaque/0.3.3/flaque/struct.Object.html
 [`Deref::deref`]: https://doc.rust-lang.org/std/ops/trait.Deref.html
 [`DerefMut::deref_mut`]: https://doc.rust-lang.org/std/ops/trait.DerefMut.html
 [non-blocking]: https://en.wikipedia.org/wiki/Non-blocking_algorithm
