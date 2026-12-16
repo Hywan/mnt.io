@@ -474,6 +474,8 @@ them, or when we have many of them:
   is a _contention_ accompanied by a performance penalty that can reduce the
   scalability of our program.
 
+{{ <article.intralink path = "articles/2026-02-23-about-memory-pressure-lock-contention-and-data-oriented-design/index.md" /> }}
+
 Listing all the pros and cons of locks is not relevant for this article.
 The main idea is: it is a trade-off between _simplicity_, _safety_, and
 _scalability_.

@@ -8,6 +8,20 @@
   {% endif %}
 {% endcomponent article.poster %}
 
+{% component article.intralink(path) %}
+  {%- set page_frontmatter  = load_data(path = path) | split(pat = "+++") | nth(n = 1) -%}
+  {%- set page = load_data(literal = page_frontmatter, format = "toml") -%}
+  <aside aria-label="You may be interested to later read" class="intralink">
+    <span role="presentation">You may be interested to later read</span>
+    <a href="{{ get_url(path = "@/" ~ path) }}" class="button">
+      <svg viewBox="0 0 16 16" class="icon" height="1em" role="presentation">
+        <path d="M4 1.85h8v12.3l-4-3.69-4 3.69Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg><!--
+      -->{{ page.title | markdown(inline = true) | safe }}
+    </a>
+  </aside>
+{% endcomponent article.intralink %}
+
 {% component article.metadata(page, full) %}
   <p class="metadata" data-pagefind-ignore="all">
     <time title="Published date" datetime="{{ page.date }}" property="datePublished">

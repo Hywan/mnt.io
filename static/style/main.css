@@ -26,9 +26,9 @@ input, button, textarea, select {
 }
 
 button {
-   color: var(--color-dark);
-   text-wrap: balance;
-   background: var(--color-accent);
+  color: var(--color-dark);
+  text-wrap: balance;
+  background: var(--color-accent);
 }
 
 p, h1, h2, h3, h4, h5, h6 {
@@ -74,8 +74,8 @@ p, h1, h2, h3, h4, h5, h6 {
     oklch(from var(--color-light) calc(l - 0.21) c h)
   );
   --color-accent: light-dark(
-    oklch(69.50% .140 76.18),
-    oklch(84.83% .114 76.18)
+    oklch(69% .140 76.18),
+    oklch(78% .114 76.18)
   );
   --color-accent-darker: oklch(from var(--color-accent) calc(l - .04) c h);
   --color-accent2: oklch(59.1% .236 10.25);
@@ -92,6 +92,8 @@ p, h1, h2, h3, h4, h5, h6 {
   --space: 1rem;
   --space-large: 1.5rem;
   --space-very-large: 3rem;
+  --space-between-icon-and-text: var(--space-small);
+  
 
   --border-size: 2px;
   --border-size-larger: 3px;
@@ -691,6 +693,26 @@ mark {
   padding-inline: var(--space-very-small);
 }
 
+aside.intralink {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  font-family: var(--font-chrome);
+  font-weight: bold;
+  margin-block: var(--space-large);
+  padding-block: var(--space-large);
+  border-block: var(--border-size) var(--border-color) solid;
+
+  .icon {
+    margin-inline-end: var(--space-between-icon-and-text);
+  }
+
+  > .intralink--title {
+    font-weight: normal;
+    padding-inline-start: calc(var(--icon-size) + var(--space-between-icon-and-text));
+  }
+}
+
 [role="separator"] {
   block-size: 12px;
   margin-inline: auto;
@@ -744,7 +766,7 @@ math {
     border-radius: var(--border-radius);
     background: var(--color-canvas);
   }
-  
+
   &:focus, &:focus-visible {
     transform: translateY(0);
   }
@@ -954,7 +976,6 @@ article {
     .toc-content {
       --_bar-width: 3px;
       --_bar-space: calc(var(--icon-size) / 2);
-      --_space-between-icon-and-text: var(--space-small);
 
       position: sticky;
       top: var(--_container-gutter);
@@ -964,7 +985,7 @@ article {
         font-size: var(--text-size);
 
         .icon {
-          margin-inline-end: var(--_space-between-icon-and-text);
+          margin-inline-end: var(--space-between-icon-and-text);
         }
       }
 
@@ -987,7 +1008,7 @@ article {
         }
 
         li {
-          margin-inline-start: calc(var(--icon-size) + var(--_space-between-icon-and-text));
+          margin-inline-start: calc(var(--icon-size) + var(--space-between-icon-and-text));
 
           @supports (timeline-scope: all) {
             anchor-scope: --self;
@@ -1057,13 +1078,16 @@ article {
 
 button, input {
   font-family: var(--font-chrome);
+  font-weight: normal;
   border-radius: var(--border-radius);
   corner-shape: var(--corner-shape);
 }
 
 .button {
+  color-scheme: only dark;
   color: var(--color-dark);
   font-family: var(--font-chrome);
+  font-weight: normal;
   text-wrap: balance;
   padding: var(--space-small) var(--space);
   border-radius: var(--border-radius);
@@ -1189,8 +1213,8 @@ button, input {
 }
 
 .label {
-  color: var(--color-white);
   color-scheme: only dark;
+  color: var(--color-white);
   font-size: 0.7rem;
   font-family: var(--font-chrome);
   padding: var(--space-very-very-small) var(--space-small);
@@ -1213,7 +1237,7 @@ button, input {
   padding: var(--_space);
   border-radius: var(--border-radius);
   corner-shape: var(--corner-shape);
-  background: var(--color-accent-darker);
+  background: var(--color-accent);
 
   > .conversation--character {
     inline-size: 100%;
