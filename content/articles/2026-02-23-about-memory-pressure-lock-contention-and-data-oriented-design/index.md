@@ -192,7 +192,9 @@ let stream = stream! {
 ```
 
 There is a lot going on here. Sadly, we are not going to explain everything in
-this beautiful piece of art[^switch].
+this beautiful piece of art here.
+
+{{ <article.intralink path = "articles/2026-04-13-switching-higher-order-streams-to-first-order-streams/index.md" /> }}
 
 The `.filter()`, `.sort_by()` and `.dynamic_head_with_initial_value()` methods
 are part of [the `eyeball-im-util` crate][`eyeball_im_util`]. They are used
@@ -1044,12 +1046,6 @@ reviews and the feedback!
     is equivalent to `Change.insert(offset: 0)`. On [Jetpack Compose], there is
     [`MutableList`] object. For example: `VectorDiff::Clear` is equivalent to
     `MutableList.clear()`!
-[^switch]: I would _love_ to talk about how this `Stream` produces a `Stream`,
-    how the outer stream and the inner stream are switched (with
-    `.switch()`!), how we've implemented that from scratch, but <s>it's
-    probably for another article!. Meanwhile, you can take a look at
-    [`async_rx::Switch`]</s> Wait no more, the article is here:
-    [_Switching higher-order stream to first-order stream_](@/articles/2026-04-13-switching-higher-order-streams-to-first-order-streams/index.md)!
 [^stream_assert]: Do you know [`stream_assert`]? It's another crate we've
     written to easily apply assertions on `Stream`s. Pretty convenient.
 [^biscuit]: Yes, [biscuit].

@@ -7,10 +7,11 @@ keywords=["matrix", "messaging", "client", "rust"]
 +++
 
 Malmö. <time datetime="2026-10-21 15:15">Thursday, October 21, 2026.
-3:15pm</time>. I was
-[back](@/articles/2024-10-30-sliding-sync-at-the-matrix-conference/index.md) on
-stage at the [Matrix Conference], live and broadcasted on Internet, to do a
-speedrun of a Matrix client with the [Matrix Rust SDK] in 20 minutes.
+3:15pm</time>. I was back on stage at the [Matrix Conference], live and
+broadcasted on Internet, to do a speedrun of a Matrix client with the [Matrix
+Rust SDK] in 20 minutes.
+
+{{ <article.intralink path = "articles/2024-10-30-sliding-sync-at-the-matrix-conference/index.md" /> }}
 
 [Matrix] is an open network for secure, decentralised communication. It is an
 important technology for Internet.
