@@ -14,9 +14,9 @@ mostly here to learn, and to interrogate our dear author.
 
 My resources are unlimited. I am fortunate to have a fortune with a secret
 origin. If I want to understand something, I will work as hard as possible to
-try to make light on it. My new caprice is these new modern things people are
-calling _computers_. They seem really powerful and I want to learn everything
-about them!
+try to make light on it. My new caprice is these new modern things people call
+_computers_. They seem really powerful and I want to learn everything about
+them!
 
 I often ask help to my Factotum for the dirty, and sometimes illegal tasks. I
 rarely ask help to Le Procureur, we don't really appreciate his presence.
@@ -26,7 +26,7 @@ rarely ask help to Le Procureur, we don't really appreciate his presence.
 
 {% <factotum> %}
 My name is _Le Factotum_. It's a latin word, literally saying “do everything”.
-I'm here to assist Le Comte in its fancies.
+I'm here to assist Le Comte in his fancies.
 
 Even if I have an uneventful life now, Le Comte is partly aware of my smuggling
 past. He says no word about it, but he knows I kept contact with old friends
