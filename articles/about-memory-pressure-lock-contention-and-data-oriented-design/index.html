@@ -174,7 +174,7 @@
       
   <p class="metadata" data-pagefind-ignore="all">
     <time title="Published date" datetime="2026-02-23" property="datePublished">February 23, 2026</time>
-    <span title="Reading time" property="timeRequired" content="PT24M">24 minutes read</span>
+    <span title="Reading time" property="timeRequired" content="PT23M">23 minutes read</span>
     
     <span title="Keywords" property="keywords" content="rust, performance, lock, memory, data-oriented design">
       Keywords:&nbsp;<a href="/keywords/rust" title="All articles matching the `rust` keyword">rust</a>, <a href="/keywords/performance" title="All articles matching the `performance` keyword">performance</a>, <a href="/keywords/lock" title="All articles matching the `lock` keyword">lock</a>, <a href="/keywords/memory" title="All articles matching the `memory` keyword">memory</a>, <a href="/keywords/data-oriented-design" title="All articles matching the `data-oriented design` keyword">data-oriented design</a></span>
@@ -389,7 +389,16 @@ List stream is computed, shall we?</p>
 <span class="giallo-l"><span>}</span></span>
 <span class="giallo-l"><span class="z-16">.</span><span class="z-19">switch</span><span>();</span></span></code></pre>
 <p>There is a lot going on here. Sadly, we are not going to explain everything in
-this beautiful piece of art<sup class="footnote-reference" id="fr-switch-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-switch">[2]</a></sup>.</p>
+this beautiful piece of art here.</p>
+<aside aria-label="Psst, you may be interested to later read" class="intralink">
+    <span role="presentation">Psst, you may be interested to later read</span>
+    <a href="https://mnt.io/articles/switching-higher-order-streams-to-first-order-streams/" class="button">
+      <svg viewBox="0 0 16 16" class="icon" height="1em" role="presentation">
+        <path d="M4 1.85h8v12.3l-4-3.69-4 3.69Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg><!--
+      --><span style="view-transition-name: article-title-switching-higher-order-streams-to-first-order-streams">Switching higher-order streams to first-order streams</span>
+    </a>
+  </aside>
 <p>The <code>.filter()</code>, <code>.sort_by()</code> and <code>.dynamic_head_with_initial_value()</code> methods
 are part of <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/eyeball-im-util/0.10.0/eyeball_im_util/">the <code>eyeball-im-util</code> crate</a>. They are used
 to filter, sort etc. a stream: They are essentially mapping a <code>Stream&lt;Item = Vec&lt;VectorDiff&lt;T&gt;&gt;&gt;</code> to another <code>Stream&lt;Item = Vec&lt;VectorDiff&lt;T&gt;&gt;&gt;</code>. In
@@ -425,7 +434,7 @@ vector, by only modifying the <em>changes</em>. The solution looks like this:</p
 <span class="giallo-l"><span class="z-19">assert!</span><span>(initial_values</span><span class="z-16">.</span><span class="z-19">is_empty</span><span>());</span></span>
 <span class="giallo-l"><span class="z-19">assert_pending!</span><span>(stream);</span></span></code></pre>
 <p>Alrighty. That's a good start. <code>vector</code> is empty, so the initial values from the
-subscribe are empty, and the <code>stream</code> is also pending<sup class="footnote-reference" id="fr-stream_assert-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-stream_assert">[3]</a></sup>. I think
+subscribe are empty, and the <code>stream</code> is also pending<sup class="footnote-reference" id="fr-stream_assert-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-stream_assert">[2]</a></sup>. I think
 it's time to play with this new toy, isn't it?</p>
 <pre class="giallo z-code" ><code data-lang="rust"><span class="giallo-l"><span class="z-7 z-i">// Append unsorted values.</span></span>
 <span class="giallo-l"><span>vector</span><span class="z-16">.</span><span class="z-19">append</span><span>(</span><span class="z-19">vector!</span><span>[</span><span class="z-11">&#39;d&#39;</span><span>,</span><span class="z-11"> &#39;b&#39;</span><span>,</span><span class="z-11"> &#39;e&#39;</span><span>]);</span></span>
@@ -618,7 +627,7 @@ sorted</em> one way or another. What do you think?</p>
 <a rel="noopener noreferrer external" target="_blank" href="https://github.com/jneem/imbl/blob/6feb48d04ed9bd2a004968541d1a90d61c423d31/src/vector/mod.rs#L1575-L1583">quicksort</a>! Following the path, we see
 <a rel="noopener noreferrer external" target="_blank" href="https://github.com/jneem/imbl/blob/6feb48d04ed9bd2a004968541d1a90d61c423d31/src/sort.rs#L177-L185">it actually creates a pseudo random number generator (PRNG) to do the
 quicksort</a>.</p>
-<p>Phew. Finally. Time for a cup of tea and a biscuit<sup class="footnote-reference" id="fr-biscuit-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-biscuit">[4]</a></sup>.</p>
+<p>Phew. Finally. Time for a cup of tea and a biscuit<sup class="footnote-reference" id="fr-biscuit-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-biscuit">[3]</a></sup>.</p>
 <p>My guess here is the following. Depending on the (pseudo randomly) generated
 pivot index, the number of comparisons may vary each time this runs. We can
 enter a pathological case where more comparisons means more memory pressure,
@@ -722,9 +731,9 @@ L1/L2 caches or the RAM.</p>
 <p>Sadly, in our case, it appears we are allocating 322'042 times to sort the
 initial rooms of the Room List, for a total of 743'151'616 bits allocated,
 with 287 bytes per allocation. Of course, if we are doing quick napkin
-maths<sup class="footnote-reference" id="fr-napkin-math-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-napkin-math">[5]</a></sup>, it should take around 200ms. We are far from The Frozen
+maths<sup class="footnote-reference" id="fr-napkin-math-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-napkin-math">[4]</a></sup>, it should take around 200ms. We are far from The Frozen
 Room List<sup><abbr title="Trademark">TM</abbr></sup>, but there is more going
-on.<sup class="footnote-reference" id="fr-suspens-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-suspens">[6]</a></sup></p>
+on.<sup class="footnote-reference" id="fr-suspens-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-suspens">[5]</a></sup></p>
 <p>Do you remember the memory allocator? Its role is to also avoid <em>fragmentation</em>
 as much as possible. The number of memory “blocks” isn't infinite: when memory
 blocks are freed, and new ones are allocated later, maybe the previous blocks
@@ -892,7 +901,7 @@ much faster than the 100ns for the main memory. Moreover, it removes the lock
 contention and the memory pressure entirely!</p>
 <details>
 <summary>
-<p>I highly recommend watching the following talks<sup class="footnote-reference" id="fr-talks-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-talks">[7]</a></sup> if you want to learn
+<p>I highly recommend watching the following talks<sup class="footnote-reference" id="fr-talks-1"><a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fn-talks">[6]</a></sup> if you want to learn
 more about Data-oriented Design (DoD)</p>
 </summary>
 <figure>
@@ -1145,14 +1154,6 @@ reviews and the feedback!</p>
 is equivalent to <code>Change.insert(offset: 0)</code>. On <a rel="noopener noreferrer external" target="_blank" href="https://developer.android.com/compose">Jetpack Compose</a>, there is
 <a rel="noopener noreferrer external" target="_blank" href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-mutable-list/"><code>MutableList</code></a> object. For example: <code>VectorDiff::Clear</code> is equivalent to
 <code>MutableList.clear()</code>! <a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fr-vectordiff_on_other_uis-1">↩</a></p>
-</li>
-<li id="fn-switch">
-<p>I would <em>love</em> to talk about how this <code>Stream</code> produces a <code>Stream</code>,
-how the outer stream and the inner stream are switched (with
-<code>.switch()</code>!), how we've implemented that from scratch, but <s>it's
-probably for another article!. Meanwhile, you can take a look at
-<a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/async-rx/0.1.3/async_rx/struct.Switch.html"><code>async_rx::Switch</code></a></s> Wait no more, the article is here:
-<a href="https://mnt.io/articles/switching-higher-order-streams-to-first-order-streams/"><em>Switching higher-order stream to first-order stream</em></a>! <a href="https://mnt.io/articles/about-memory-pressure-lock-contention-and-data-oriented-design/#fr-switch-1">↩</a></p>
 </li>
 <li id="fn-stream_assert">
 <p>Do you know <a rel="noopener noreferrer external" target="_blank" href="https://docs.rs/stream_assert/0.1.1/stream_assert/"><code>stream_assert</code></a>? It's another crate we've
