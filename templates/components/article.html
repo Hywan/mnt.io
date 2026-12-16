@@ -11,13 +11,14 @@
 {% component article.intralink(path) %}
   {%- set page_frontmatter  = load_data(path = path) | split(pat = "+++") | nth(n = 1) -%}
   {%- set page = load_data(literal = page_frontmatter, format = "toml") -%}
-  <aside aria-label="You may be interested to later read" class="intralink">
-    <span role="presentation">You may be interested to later read</span>
+  {%- set slug = path | split(pat = "/") | reverse | nth(n = 1)[11:] -%}
+  <aside aria-label="Psst, you may be interested to later read" class="intralink">
+    <span role="presentation">Psst, you may be interested to later read</span>
     <a href="{{ get_url(path = "@/" ~ path) }}" class="button">
       <svg viewBox="0 0 16 16" class="icon" height="1em" role="presentation">
         <path d="M4 1.85h8v12.3l-4-3.69-4 3.69Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
       </svg><!--
-      -->{{ page.title | markdown(inline = true) | safe }}
+      --><span style="view-transition-name: article-title-{{ slug }}">{{ page.title | markdown(inline = true) | safe }}</span>
     </a>
   </aside>
 {% endcomponent article.intralink %}
