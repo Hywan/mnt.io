@@ -2,7 +2,6 @@
 title = "`flaque`, a fast, concurrent, lock-free, and wait-free, pool implementation"
 date = "2026-12-16"
 description = "I present `flaque`, a pool implementation I'm developing that is fast, lock-free and wait-free. I compare it with `deadpool`, the most popular pool implementation in Rust: `flaque` is on average 1.7 times faster!"
-draft = true
 [taxonomies]
 keywords = ["data structure", "rust", "non-blocking"]
 [extra]
