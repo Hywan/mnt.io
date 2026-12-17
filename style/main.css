@@ -220,6 +220,7 @@ a {
   &:hover, &:focus {
     text-decoration-color: var(--color-accent-darker);
     text-decoration-line: underline;
+    text-decoration-skip-ink: all;
     text-decoration-thickness: 3px;
   }
 }
@@ -658,31 +659,12 @@ details {
 }
 
 ins {
-  text-decoration: none;
-  white-space: break-spaces;
-  padding-inline: var(--space-small);
-  border-radius: var(--border-radius);
-  corner-shape: var(--corner-shape);
-  background: var(--color-dark-green);
+  text-decoration: var(--color-dark-green) 1px underline;
+  text-decoration-style: wavy;
 }
 
 del {
-  text-decoration: line-through 1px;
-  white-space: break-spaces;
-  padding-inline: var(--space-small);
-  border-radius: var(--border-radius);
-  corner-shape: var(--corner-shape);
-  background: var(--color-dark-red);
-}
-
-del:has(+ ins) {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-del + ins {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+  text-decoration: var(--color-dark-red) 2px line-through;
 }
 
 mark {
