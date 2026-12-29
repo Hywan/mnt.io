@@ -1058,6 +1058,10 @@ article {
   }
 }
 
+address {
+  font-style: normal;
+}
+
 button, input {
   font-family: var(--font-chrome);
   font-weight: normal;
